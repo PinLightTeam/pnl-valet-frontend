@@ -1,0 +1,48 @@
+@use '../../../../styles/mixins' as mixins;
+
+.hui-toggle {
+  @include mixins.control;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--hui-text);
+}
+.hui-toggle-track {
+  width: 42px;
+  height: 24px;
+  border-radius: 99px;
+  padding: 3px;
+  background: var(--hui-hover);
+  box-sizing: border-box;
+  transition: background var(--hui-duration);
+}
+.hui-toggle-track::before {
+  content: '';
+  display: block;
+  height: 18px;
+  width: 18px;
+  background: var(--hui-muted);
+  border-radius: 50%;
+  transition: transform var(--hui-duration) var(--hui-ease);
+}
+.hui-toggle[aria-checked='true'] .hui-toggle-track {
+  background: var(--hui-accent);
+}
+.hui-toggle[aria-checked='true'] .hui-toggle-track::before {
+  transform: translateX(18px);
+  background: var(--hui-on-accent);
+}
+.hui-toggle:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hui-toggle-track,
+  .hui-toggle-track::before {
+    transition: none;
+  }
+}

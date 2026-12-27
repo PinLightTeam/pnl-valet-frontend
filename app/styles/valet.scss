@@ -1,0 +1,257 @@
+h3 {
+  margin: 0;
+}
+html {
+  scrollbar-gutter: stable;
+}
+a {
+  color: var(--hui-accent);
+}
+.valet,
+.hui-dialog {
+  overflow-wrap: anywhere;
+  .stack {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .line,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .line {
+    justify-content: space-between;
+  }
+  .grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  }
+  .amount {
+    font-size: clamp(19px, 2vw, 26px);
+    letter-spacing: -1px;
+    display: block;
+  }
+  .positive {
+    color: var(--hui-success);
+  }
+  .negative,
+  [role='alert'] {
+    color: var(--hui-danger);
+  }
+  .row {
+    background: none;
+    border: 0;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hui-border);
+    width: 100%;
+    color: inherit;
+    text-align: left;
+    transition: color 0.18s;
+  }
+  button.row {
+    cursor: pointer;
+    &:hover {
+      color: var(--hui-accent);
+    }
+  }
+  small {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .valet * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.valet .hui-button {
+  white-space: normal;
+  max-width: 100%;
+}
+.valet .hui-field {
+  min-width: 0;
+}
+.valet {
+  .welcome {
+    padding-block: clamp(32px, 6vw, 80px);
+    p {
+      max-width: 48ch;
+      color: var(--hui-muted);
+    }
+    svg {
+      color: var(--hui-accent);
+    }
+    .actions {
+      justify-content: center;
+    }
+  }
+  .accounts__card .actions svg,
+  h2 svg,
+  .overview-plan .section-head svg {
+    color: var(--hui-accent);
+  }
+  .accounts__card {
+    align-content: start;
+  }
+  .accounts__actions {
+    align-self: end;
+  }
+  .day {
+    margin-top: 14px;
+    color: var(--hui-accent);
+  }
+  button.transaction {
+    width: 100%;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-width: 0 0 1px;
+    font: inherit;
+    &:last-child {
+      border: 0;
+    }
+    .transaction-icon {
+      transition: background var(--hui-duration);
+    }
+    &:hover .transaction-icon {
+      background: color-mix(in srgb, var(--hui-accent) 22%, var(--hui-surface));
+    }
+  }
+  .transaction-amount {
+    max-width: 46%;
+    white-space: normal;
+  }
+  .history-empty {
+    text-align: center;
+    padding: 36px 0;
+  }
+  .hui-motion-layout__content {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .breakdown {
+    align-items: center;
+    .hui-donut {
+      max-width: 300px;
+    }
+    .dimmed {
+      color: var(--hui-muted);
+    }
+    .row {
+      padding: 8px 0;
+      gap: 4px;
+    }
+  }
+  .ledger .hui-segment-controls {
+    width: min(100%, 530px);
+  }
+  .filters .filter-toggle {
+    display: none;
+  }
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .filters > :first-child {
+    grid-column: span 2;
+  }
+  @media (max-width: 850px) {
+    .filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .accounts__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 700px) {
+    .filters .filter-toggle {
+      display: flex;
+      grid-column: 1/-1;
+    }
+    .filters:not(.is-expanded) > :nth-child(n + 3) {
+      display: none;
+    }
+    .chart-total {
+      display: block;
+      margin-top: 6px;
+    }
+
+    .ledger .hui-segment-controls button {
+      padding-inline: 0;
+      font-size: clamp(10px, 2.9vw, 13px);
+    }
+    .transaction-icon {
+      height: 32px;
+      width: 32px;
+      border-radius: 10px;
+    }
+    .transaction-amount {
+      font-size: 12px;
+    }
+    .transaction-date {
+      display: none;
+    }
+    .section-head a {
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 360px) {
+    .hui-navbar__item {
+      font-size: 9px;
+    }
+    .ledger.hui-card {
+      padding-inline: 10px;
+    }
+    .filters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .filters > :first-child {
+      grid-column: auto;
+    }
+  }
+}
+.hui-dialog form.stack {
+  gap: 14px;
+}
+.hui-dialog form.stack > .hui-button {
+  width: 100%;
+}
+.valet .transactions-card {
+  margin-top: 0;
+}
+
+.valet .overview-wallet.welcome {
+  display: grid;
+  justify-content: center;
+}
+.valet .section-head a {
+  flex: none;
+}
+.valet .overview-dashboard__toolbar .hui-button {
+  font-size: 12px;
+  color: var(--hui-muted);
+}
+.valet .overview-plan__body {
+  gap: 16px;
+}
+.valet .ledger .line > .hui-button {
+  padding-inline: 10px;
+}
+.valet .chart-total {
+  font-variant-numeric: tabular-nums;
+  color: var(--hui-accent);
+}
+.valet input[type='file']::file-selector-button {
+  border: 0;
+  border-radius: var(--hui-radius);
+  padding: 10px;
+  cursor: pointer;
+  color: var(--hui-text);
+  background: var(--hui-surface);
+  font: inherit;
+}

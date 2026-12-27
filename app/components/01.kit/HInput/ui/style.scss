@@ -1,0 +1,15 @@
+@use '../../../../styles/mixins' as mixins;
+
+.hui-input-field {
+  @include mixins.field;
+}
+.hui-input {
+  @include mixins.control;
+  @include mixins.input;
+}
+.hui-input::placeholder {
+  color: var(--hui-muted);
+}
+.hui-input[aria-invalid='true'] {
+  border-color: var(--hui-danger);
+}

@@ -1,0 +1,33 @@
+.hui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  background: var(--hui-surface);
+  color: var(--hui-muted);
+  white-space: nowrap;
+}
+
+.hui-badge[data-tone='success'] {
+  color: var(--hui-success);
+  background: color-mix(in srgb, var(--hui-success) 12%, var(--hui-panel));
+}
+
+.hui-badge[data-tone='warning'] {
+  color: var(--hui-warning);
+  background: color-mix(in srgb, var(--hui-warning) 12%, var(--hui-panel));
+}
+
+.hui-badge[data-tone='danger'] {
+  color: var(--hui-danger);
+  background: color-mix(in srgb, var(--hui-danger) 12%, var(--hui-panel));
+}
+
+.hui-badge[data-tone='accent'] {
+  color: var(--hui-accent);
+  background: color-mix(in srgb, var(--hui-accent) 12%, var(--hui-panel));
+}

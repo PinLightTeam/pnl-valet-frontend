@@ -1,0 +1,58 @@
+@use '../../../../styles/mixins' as mixins;
+
+.hui-segment-controls {
+  --hui-segment-pad: 4px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--hui-segment-count), minmax(0, 1fr));
+  padding: var(--hui-segment-pad);
+  min-height: 44px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  background: var(--hui-surface);
+  border-radius: 999px;
+
+  &__indicator {
+    position: absolute;
+    inset: var(--hui-segment-pad) auto var(--hui-segment-pad) var(--hui-segment-pad);
+    width: calc((100% - var(--hui-segment-pad) * 2) / var(--hui-segment-count));
+    translate: calc(var(--hui-segment-index) * 100%) 0;
+    border-radius: 999px;
+    background: var(--hui-panel);
+    box-shadow: 0 1px 4px #0002;
+    pointer-events: none;
+    transition:
+      translate 0.32s cubic-bezier(0.3, 1.2, 0.5, 1),
+      opacity var(--hui-duration);
+
+    &.is-hidden {
+      opacity: 0;
+    }
+  }
+
+  button {
+    @include mixins.control;
+    position: relative;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--hui-muted);
+    border-radius: 999px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &[aria-pressed='true'] {
+      color: var(--hui-text);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hui-segment-controls__indicator {
+    transition: none;
+  }
+}

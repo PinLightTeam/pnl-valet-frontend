@@ -1,0 +1,13 @@
+.hui-empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 28px 12px;
+}
+.hui-empty p {
+  max-width: 34ch;
+  color: var(--hui-muted);
+  margin: 0;
+  font-size: 14px;
+}

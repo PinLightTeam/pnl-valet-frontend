@@ -1,0 +1,230 @@
+.overview-grid,
+.goals-grid,
+.kit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.overview-grid {
+  grid-template-columns: 1.15fr 1fr;
+}
+.balance-card {
+  background:
+    radial-gradient(ellipse at 90% -10%, color-mix(in srgb, var(--hui-accent) 17%, transparent), transparent 70%),
+    var(--hui-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+}
+.balance-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--hui-muted);
+  font-weight: 550;
+}
+.balance-value {
+  font-size: clamp(32px, 4.6vw, 56px);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -2.5px;
+  font-variant-numeric: tabular-nums;
+  margin: 18px 0 4px;
+}
+.balance-card p {
+  font-size: 12px;
+  color: var(--hui-muted);
+}
+.balance-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: auto;
+  padding-top: 22px;
+  gap: 14px;
+}
+.balance-bottom > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--hui-border);
+  padding-top: 16px;
+  min-width: 0;
+}
+.balance-bottom small,
+.transaction-name small,
+.goal-top small {
+  display: block;
+  font-size: 11px;
+  color: var(--hui-muted);
+}
+.balance-bottom strong {
+  font-size: 18px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.metric-icon,
+.goal-icon,
+.transaction-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  width: 41px;
+  height: 41px;
+  background: var(--hui-surface);
+  color: var(--hui-accent);
+}
+.metric-icon.positive,
+.transaction-icon.positive {
+  color: var(--hui-success);
+  background: color-mix(in srgb, var(--hui-success) 10%, var(--hui-panel));
+}
+.metric-icon.negative {
+  color: var(--hui-danger);
+  background: color-mix(in srgb, var(--hui-danger) 10%, var(--hui-panel));
+  transform: rotate(180deg);
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.section-head p {
+  margin-top: 4px;
+}
+.plan-card .muted {
+  font-size: 12px;
+}
+.plan-card h2 {
+  margin-top: 3px;
+}
+.allocation-bar {
+  display: flex;
+  height: 12px;
+  gap: 4px;
+  margin: 21px 0 15px;
+}
+.allocation-bar span {
+  border-radius: 5px;
+  min-width: 0;
+}
+.allocation-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 8px 0;
+  color: var(--hui-muted);
+  font-size: 12px;
+}
+.allocation-line strong {
+  margin-left: auto;
+  color: var(--hui-text);
+  font-variant-numeric: tabular-nums;
+}
+.allocation-line.large {
+  font-size: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hui-border);
+}
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.below {
+  margin-top: 28px;
+}
+.goals-grid {
+  margin-top: 13px;
+}
+.goal-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.goal-top .hui-badge {
+  margin-left: auto;
+}
+.goal-top > .goal-icon {
+  color: var(--hui-accent);
+  background: color-mix(in srgb, var(--hui-accent) 12%, var(--hui-panel));
+}
+.goal-amount {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  margin: 21px 0 12px;
+}
+.goal-amount strong {
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.6px;
+}
+.goal-amount span {
+  color: var(--hui-muted);
+  font-size: 12px;
+}
+.transactions-card {
+  margin-top: 24px;
+}
+.transaction {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hui-border);
+}
+.transaction:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.transactions-card .section-head {
+  margin-bottom: 6px;
+}
+.transaction-name {
+  flex: 1;
+  min-width: 0;
+}
+.transaction-name strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.transaction-date {
+  color: var(--hui-muted);
+  font-size: 11px;
+  text-align: right;
+  margin-right: 10px;
+}
+.transaction-amount {
+  min-width: 100px;
+  text-align: right;
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.text-positive {
+  color: var(--hui-success);
+}
+
+.history-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 190px) auto;
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 12px;
+
+  .hui-segment-controls {
+    align-self: end;
+  }
+
+  @media (max-width: 850px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+
+    .hui-segment-controls {
+      width: 100%;
+    }
+  }
+}

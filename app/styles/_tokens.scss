@@ -1,0 +1,71 @@
+:root {
+  --hui-font: 'Maple Mono', ui-monospace, Menlo, Consolas, monospace;
+  --hui-radius-sm: 8px;
+  --hui-radius: 12px;
+  --hui-radius-lg: 20px;
+  --hui-radius-xl: 28px;
+  --hui-space-1: 4px;
+  --hui-space-2: 8px;
+  --hui-space-3: 12px;
+  --hui-space-4: 16px;
+  --hui-space-5: 24px;
+  --hui-duration: 180ms;
+  --hui-layout-duration: 260ms;
+  --hui-chart-duration: 340ms;
+  --hui-ease: cubic-bezier(0.2, 0, 0, 1);
+  --hui-accent-dark: #bcb1ff;
+  --hui-accent-light: #6351be;
+}
+:root,
+[data-hui-theme='dark'] {
+  color-scheme: dark;
+  --hui-bg: #111116;
+  --hui-panel: #1a1a22;
+  --hui-surface: #24242d;
+  --hui-hover: #2e2e39;
+  --hui-border: #34343f;
+  --hui-text: #f1f0f7;
+  --hui-muted: #a9a7b7;
+  --hui-accent: var(--hui-accent-dark);
+  --hui-on-accent: #19142e;
+  --hui-success: #8bd9aa;
+  --hui-danger: #ff9c9c;
+  --hui-warning: #f7cb79;
+  --hui-shadow: 0 20px 65px #0005;
+}
+@mixin light-theme {
+  color-scheme: light;
+  --hui-bg: #f4f3f8;
+  --hui-panel: #fff;
+  --hui-surface: #efedf5;
+  --hui-hover: #e5e1ee;
+  --hui-border: #dcd9e6;
+  --hui-text: #211d2b;
+  --hui-muted: #686476;
+  --hui-accent: var(--hui-accent-light);
+  --hui-on-accent: #fff;
+  --hui-success: #216e42;
+  --hui-danger: #a8434b;
+  --hui-warning: #94631b;
+  --hui-shadow: 0 20px 65px #2b21471c;
+}
+[data-hui-theme='light'] {
+  @include light-theme;
+}
+@media (prefers-color-scheme: light) {
+  [data-hui-theme='system'] {
+    @include light-theme;
+  }
+}
+[data-hui-accent='sage'] {
+  --hui-accent-dark: #a5dcb8;
+  --hui-accent-light: #286e4c;
+}
+[data-hui-accent='sky'] {
+  --hui-accent-dark: #a5d6ff;
+  --hui-accent-light: #325ea5;
+}
+[data-hui-accent='peach'] {
+  --hui-accent-dark: #ffbd9b;
+  --hui-accent-light: #a54b26;
+}

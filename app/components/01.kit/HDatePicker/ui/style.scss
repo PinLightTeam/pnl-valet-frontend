@@ -1,0 +1,156 @@
+@use '../../../../styles/mixins' as mixins;
+
+.hui-date {
+  @include mixins.field;
+  min-width: 0;
+  position: relative;
+
+  &__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  &__trigger {
+    @include mixins.control;
+    @include mixins.input;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    .is-empty,
+    svg {
+      color: var(--hui-muted);
+    }
+    &:enabled:hover,
+    &[aria-expanded='true'] {
+      border-color: var(--hui-accent);
+      svg {
+        color: var(--hui-accent);
+      }
+    }
+    &[aria-invalid='true'] {
+      border-color: var(--hui-danger);
+    }
+    &:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+  }
+
+  &__panel {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: min(304px, calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 12px;
+    border-radius: var(--hui-radius);
+    border: 1px solid var(--hui-border);
+    color: var(--hui-text);
+    background: var(--hui-panel);
+    box-shadow: var(--hui-shadow);
+    font-size: 14px;
+    animation: hui-date-in 160ms var(--hui-ease);
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+
+    button,
+    input {
+      @include mixins.control;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 0;
+      border-radius: var(--hui-radius-sm);
+      padding: 0;
+      min-width: 0;
+      background: transparent;
+      cursor: pointer;
+      outline-offset: -2px;
+      &:enabled:hover {
+        background: var(--hui-surface);
+      }
+      &:disabled {
+        opacity: 0.36;
+        cursor: not-allowed;
+      }
+      &[aria-current='date'] {
+        box-shadow: inset 0 0 0 1px var(--hui-accent);
+      }
+      &[aria-pressed='true'] {
+        background: var(--hui-accent);
+        color: var(--hui-on-accent);
+        font-weight: 600;
+        outline-offset: 1px;
+        &[aria-current='date'] {
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+      }
+    }
+    input {
+      background: var(--hui-surface);
+      text-align: center;
+      cursor: text;
+      width: 100%;
+    }
+  }
+
+  &__head {
+    display: grid;
+    grid-template-columns: 34px 1fr 58px 34px;
+    gap: 6px;
+    height: 34px;
+    font-weight: 600;
+  }
+  &__days,
+  &__months {
+    display: grid;
+    margin: 8px 0;
+    height: 244px;
+    gap: 3px;
+  }
+  &__days {
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: 22px repeat(6, 1fr);
+    font-variant-numeric: tabular-nums;
+    span {
+      text-align: center;
+      color: var(--hui-muted);
+      font-size: 12px;
+    }
+  }
+  &__months {
+    grid-template-columns: repeat(3, 1fr);
+    font-size: 13px;
+  }
+  &__foot {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--hui-border);
+    padding-top: 6px;
+    color: var(--hui-accent);
+    button {
+      padding: 8px;
+    }
+  }
+}
+@keyframes hui-date-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

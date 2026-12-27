@@ -1,0 +1,138 @@
+@use '../../../../styles/mixins' as mixins;
+
+.hui-select-field {
+  @include mixins.field;
+}
+.hui-select-wrap {
+  min-width: 0;
+  position: relative;
+}
+.hui-select {
+  @include mixins.control;
+  @include mixins.input;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+
+  &:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  &[aria-expanded='true'] {
+    border-color: var(--hui-accent);
+
+    .hui-select__chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &.is-placeholder {
+      color: var(--hui-muted);
+    }
+  }
+
+  &__chevron {
+    flex: none;
+    color: var(--hui-muted);
+    transition: transform var(--hui-duration) var(--hui-ease);
+  }
+
+  &__menu {
+    color: var(--hui-text);
+    background: var(--hui-panel);
+    border: 1px solid var(--hui-border);
+    border-radius: var(--hui-radius);
+    padding: 5px;
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    max-height: 280px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    position: absolute;
+    inset: calc(100% + 6px) auto auto 0;
+    z-index: 100;
+    box-shadow: var(--hui-shadow);
+    animation: hui-select-in 0.16s var(--hui-ease);
+
+    &.is-above:not(.is-floating) {
+      inset: auto auto calc(100% + 6px) 0;
+    }
+
+    &.is-floating {
+      position: fixed;
+      inset: auto;
+    }
+  }
+
+  &__option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 11px;
+    border-radius: var(--hui-radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.3;
+
+    > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > svg {
+      flex: none;
+      color: var(--hui-accent);
+    }
+
+    &[aria-selected='true'] {
+      color: var(--hui-accent);
+    }
+
+    &.is-active {
+      background: var(--hui-surface);
+    }
+
+    &[aria-disabled='true'] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  &__empty {
+    color: var(--hui-muted);
+    padding: 10px;
+    text-align: center;
+  }
+}
+
+@keyframes hui-select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hui-select__menu,
+  .hui-select__chevron {
+    animation: none;
+    transition: none;
+  }
+}

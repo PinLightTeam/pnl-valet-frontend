@@ -1,0 +1,35 @@
+.backup {
+  &__header,
+  &__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__header {
+    justify-content: space-between;
+  }
+
+  &__actions > .hui-button[data-size] {
+    flex: 1 0 auto;
+    white-space: nowrap;
+  }
+
+  &__note,
+  &__error {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--hui-muted);
+    overflow-wrap: anywhere;
+  }
+
+  &__error {
+    color: var(--hui-danger);
+  }
+
+  &__file {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+}

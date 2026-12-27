@@ -1,0 +1,208 @@
+.hui-navbar {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 0;
+  border: 1px solid var(--hui-border);
+  border-radius: var(--hui-radius-lg);
+  background: var(--hui-panel);
+  color: var(--hui-text);
+}
+@supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
+  .hui-navbar {
+    background: color-mix(in srgb, var(--hui-panel) 82%, transparent);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+  }
+}
+.hui-navbar__logo,
+.hui-navbar__item {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  outline-offset: 3px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--hui-duration) var(--hui-ease),
+    background var(--hui-duration) var(--hui-ease),
+    scale var(--hui-duration) var(--hui-ease);
+}
+.hui-navbar__logo {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--hui-radius);
+  background: var(--hui-accent);
+  color: var(--hui-on-accent);
+}
+.hui-navbar__logo:active {
+  scale: 0.93;
+}
+.hui-navbar__logo:focus-visible,
+.hui-navbar__item:focus-visible {
+  outline: 2px solid var(--hui-accent);
+}
+.hui-navbar__main,
+.hui-navbar__secondary {
+  display: grid;
+  gap: 8px;
+}
+.hui-navbar__secondary {
+  margin-top: auto;
+}
+.hui-navbar__item {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--hui-radius);
+  background: none;
+  color: var(--hui-muted);
+}
+.hui-navbar__item:hover {
+  background: var(--hui-surface);
+  color: var(--hui-text);
+}
+.hui-navbar__item.is-active {
+  background: var(--hui-hover);
+  color: var(--hui-accent);
+}
+.hui-navbar__icon {
+  display: grid;
+  place-items: center;
+}
+.hui-navbar__logo svg,
+.hui-navbar__icon svg {
+  width: 22px;
+  height: 22px;
+}
+.hui-navbar__indicator,
+.hui-navbar__label {
+  display: none;
+}
+@media (min-width: 561px) {
+  .hui-navbar {
+    align-items: stretch;
+    padding: 16px 10px;
+  }
+  .hui-navbar__logo {
+    margin-left: 4px;
+  }
+  .hui-navbar__main,
+  .hui-navbar__secondary {
+    gap: 6px;
+  }
+  .hui-navbar__item {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: 12px;
+    padding-inline: 12px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .hui-navbar__icon {
+    flex: none;
+  }
+  .hui-navbar__label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 560px) {
+  .hui-navbar {
+    padding: 0;
+    height: auto;
+    display: block;
+    border-radius: 999px;
+    box-shadow: var(--hui-shadow);
+  }
+  .hui-navbar__logo,
+  .hui-navbar__secondary {
+    display: none;
+  }
+  .hui-navbar__main {
+    --hui-nav-pad: 5px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--hui-nav-count), minmax(0, 1fr));
+    padding: var(--hui-nav-pad);
+    gap: 0;
+    height: 60px;
+    box-sizing: border-box;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .hui-navbar__indicator {
+    display: block;
+    position: absolute;
+    inset: var(--hui-nav-pad) auto var(--hui-nav-pad) var(--hui-nav-pad);
+    width: calc((100% - var(--hui-nav-pad) * 2) / var(--hui-nav-count));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--hui-accent) 17%, transparent);
+    translate: calc(var(--hui-nav-position) * 100%) 0;
+    pointer-events: none;
+    transition:
+      translate 0.38s cubic-bezier(0.3, 1.25, 0.5, 1),
+      scale 0.2s var(--hui-ease),
+      opacity var(--hui-duration),
+      background var(--hui-duration);
+  }
+  .hui-navbar__indicator.is-hidden {
+    opacity: 0;
+  }
+  .hui-navbar__main.is-dragging .hui-navbar__indicator {
+    scale: 1.075 1.06;
+    background: color-mix(in srgb, var(--hui-accent) 27%, transparent);
+    transition:
+      scale 0.2s var(--hui-ease),
+      background var(--hui-duration);
+  }
+  .hui-navbar__item {
+    width: auto;
+    height: 100%;
+    place-content: center;
+    justify-items: center;
+    gap: 3px;
+    min-width: 0;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .hui-navbar__item:hover,
+  .hui-navbar__item.is-active {
+    background: transparent;
+  }
+  .hui-navbar__item.is-active .hui-navbar__label {
+    color: var(--hui-text);
+  }
+  .hui-navbar__item:active .hui-navbar__icon {
+    scale: 0.87;
+  }
+  .hui-navbar__label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hui-navbar__logo,
+  .hui-navbar__item,
+  .hui-navbar__indicator,
+  .hui-navbar__main.is-dragging .hui-navbar__indicator {
+    transition: none;
+  }
+}

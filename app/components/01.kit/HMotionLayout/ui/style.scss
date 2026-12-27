@@ -1,0 +1,12 @@
+.hui-motion-layout {
+  min-width: 0;
+
+  &[data-resizing] {
+    overflow: clip;
+  }
+
+  &__content {
+    display: flow-root;
+    min-width: 0;
+  }
+}

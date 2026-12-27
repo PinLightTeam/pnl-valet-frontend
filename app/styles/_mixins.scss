@@ -1,0 +1,44 @@
+@mixin control {
+  font: inherit;
+  color: inherit;
+  box-sizing: border-box;
+  outline-offset: 3px;
+  transition:
+    background var(--hui-duration) var(--hui-ease),
+    color var(--hui-duration),
+    border-color var(--hui-duration),
+    transform var(--hui-duration) var(--hui-ease);
+  &:focus-visible {
+    outline: 2px solid var(--hui-accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@mixin field {
+  display: grid;
+  gap: 7px;
+  color: var(--hui-text);
+  font-size: 13px;
+  > label {
+    font-weight: 600;
+  }
+  small {
+    color: var(--hui-muted);
+  }
+  small[data-error='true'] {
+    color: var(--hui-danger);
+  }
+}
+
+@mixin input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--hui-border);
+  padding: 11px 13px;
+  border-radius: var(--hui-radius);
+  background: var(--hui-surface);
+  color: var(--hui-text);
+  font-size: 14px;
+}

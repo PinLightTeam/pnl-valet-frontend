@@ -1,0 +1,21 @@
+.hui-progress {
+  width: 100%;
+  height: 8px;
+  background: var(--hui-surface);
+  overflow: hidden;
+  border-radius: 99px;
+}
+.hui-progress > div {
+  height: 100%;
+  background: var(--hui-accent);
+  border-radius: inherit;
+  transition: width 0.4s var(--hui-ease);
+}
+.hui-progress[data-tone='success'] > div {
+  background: var(--hui-success);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hui-progress > div {
+    transition: none;
+  }
+}

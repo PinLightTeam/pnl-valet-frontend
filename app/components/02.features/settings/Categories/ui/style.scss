@@ -1,0 +1,136 @@
+.catalog {
+  container-type: inline-size;
+
+  &__bar,
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    svg {
+      flex: none;
+    }
+    span,
+    strong {
+      min-width: 0;
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+  }
+  &__bar strong {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  &__body {
+    display: grid;
+    grid-template-columns: minmax(260px, 38%) minmax(0, 1fr);
+    grid-template-rows: 100%;
+    height: clamp(380px, 58svh, 520px);
+    margin-top: 16px;
+    border-top: 1px solid var(--hui-border);
+  }
+  &__master,
+  &__detail {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: 16px;
+    gap: 12px;
+    .hui-segment-controls {
+      width: 100%;
+    }
+  }
+  &__master {
+    padding-right: 16px;
+    border-right: 1px solid var(--hui-border);
+  }
+  &__detail {
+    padding-left: 16px;
+    > .hui-button {
+      align-self: flex-start;
+    }
+    .catalog__row {
+      border-bottom: 1px solid var(--hui-border);
+      svg {
+        color: var(--hui-muted);
+      }
+    }
+  }
+  &__list {
+    flex: 1;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  &__row {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    background: transparent;
+    border: 0;
+    color: var(--hui-text);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    outline-offset: -2px;
+    &[aria-pressed] {
+      border-radius: var(--hui-radius-sm);
+    }
+    &:hover {
+      background: var(--hui-surface);
+    }
+    &[aria-pressed='true'] {
+      background: color-mix(in srgb, var(--hui-accent) 14%, var(--hui-panel));
+      font-weight: 600;
+      svg {
+        color: var(--hui-accent);
+      }
+    }
+    span small {
+      display: block;
+    }
+  }
+  small,
+  p {
+    color: var(--hui-muted);
+    font-size: 13px;
+  }
+  &__scope {
+    line-height: 44px;
+  }
+  .catalog__back {
+    display: none;
+  }
+
+  @container (max-width: 570px) {
+    &__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    &__master {
+      padding-right: 0;
+      border: 0;
+    }
+    &__detail {
+      padding-left: 0;
+    }
+    .catalog__back {
+      display: inline-flex;
+    }
+    &__body:not(.is-inside) &__detail,
+    .is-inside &__master {
+      display: none;
+    }
+    &__bar h2 {
+      font-size: 16px;
+    }
+    &__bar .hui-button:not([data-icon='true']) {
+      padding-inline: 6px;
+    }
+  }
+}
+
+.catalog-removal {
+  overflow-wrap: anywhere;
+}

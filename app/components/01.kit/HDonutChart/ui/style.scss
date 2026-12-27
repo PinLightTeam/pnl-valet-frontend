@@ -1,0 +1,54 @@
+.hui-donut {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 380px;
+  margin-inline: auto;
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  &__segment {
+    cursor: pointer;
+    transform-origin: 160px 160px;
+    transition:
+      opacity var(--hui-duration),
+      filter var(--hui-duration),
+      scale var(--hui-duration);
+    outline: none;
+
+    &.is-dimmed {
+      opacity: 0.3;
+    }
+
+    &:hover,
+    &:focus-visible {
+      filter: brightness(1.1);
+      scale: 1.025;
+    }
+  }
+
+  &__center {
+    position: absolute;
+    inset: 19%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    pointer-events: none;
+    min-width: 0;
+
+    button {
+      pointer-events: auto;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hui-donut__segment {
+    transition: none;
+  }
+}

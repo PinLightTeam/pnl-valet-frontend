@@ -1,0 +1,45 @@
+{
+  "name": "pnl-valet-frontend",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "^26.0.0"
+  },
+  "scripts": {
+    "dev": "nuxt dev --host 127.0.0.1",
+    "build": "nuxt generate && node scripts/offline.mjs",
+    "generate": "nuxt generate && node scripts/offline.mjs",
+    "preview": "nuxt preview",
+    "typecheck": "nuxt typecheck",
+    "-----------------------------------------------": "",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "------------------------------------------------": "",
+    "postinstall": "nuxt prepare",
+    "----------------------------------------------": "",
+    "test": "vitest run",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "@iconify/vue": "5.0.1",
+    "nitro": "3.0.26122300",
+    "nuxt": "5.0.0-alpha.1",
+    "vue": "3.5.46",
+    "vue-router": "5.5.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "9.5.1",
+    "@types/node": "^26.0.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-format": "^2.0.1",
+    "fake-indexeddb": "^6.2.4",
+    "jiti": "^2.7.0",
+    "playwright": "1.65.0",
+    "sass-embedded": "1.108.2",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "3.3.14"
+  }
+}

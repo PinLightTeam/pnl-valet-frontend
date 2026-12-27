@@ -1,0 +1,29 @@
+@use '../../../../styles/finance/layout';
+@use '../../../../styles/finance/finance';
+@use '../../../../styles/finance/accounts';
+@use '../../../../styles/finance/overview';
+@use '../../../../styles/finance/responsive';
+
+.valet {
+  .top-actions .hui-badge::first-letter {
+    text-transform: uppercase;
+  }
+  .page-view {
+    display: flow-root;
+  }
+  .page-title + * {
+    margin-top: 0;
+  }
+  .section-head a,
+  .accounts__actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--hui-muted);
+    font-size: 12px;
+    text-decoration: none;
+    &:hover {
+      color: var(--hui-accent);
+    }
+  }
+}

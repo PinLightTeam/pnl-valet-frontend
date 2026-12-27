@@ -1,0 +1,61 @@
+@use '../../../../styles/mixins' as mixins;
+
+.hui-button {
+  @include mixins.control;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: var(--hui-radius);
+  padding: 0 16px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hui-button[data-variant='primary'] {
+  background: var(--hui-accent);
+  color: var(--hui-on-accent);
+}
+.hui-button[data-variant='secondary'] {
+  background: var(--hui-surface);
+  border-color: var(--hui-border);
+  color: var(--hui-text);
+}
+.hui-button[data-variant='ghost'] {
+  background: transparent;
+  color: var(--hui-muted);
+}
+.hui-button[data-variant='danger'] {
+  background: color-mix(in srgb, var(--hui-danger) 13%, var(--hui-panel));
+  color: var(--hui-danger);
+}
+.hui-button:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+.hui-button[data-variant='ghost']:hover {
+  background: var(--hui-surface);
+  color: var(--hui-text);
+}
+.hui-button:not(:disabled):active {
+  transform: scale(0.97);
+}
+.hui-button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.hui-button[data-size='sm'] {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.hui-button[data-size='lg'] {
+  min-height: 48px;
+  padding: 0 20px;
+}
+.hui-button[data-icon='true'] {
+  aspect-ratio: 1;
+  padding: 0;
+}
