@@ -4,7 +4,6 @@ import { localRepository } from '../services'
 
 const repo = localRepository()
 export const book = shallowRef(empty())
-export const offlineError = ref(false)
 export const ready = ref(false)
 export const busy = ref(false)
 export const error = ref('')

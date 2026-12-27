@@ -1,7 +1,9 @@
+import type { BrowserType, Page } from 'playwright'
+import type { ClickButton } from './fixtures'
 import assert from 'node:assert/strict'
 import process from 'node:process'
 
-export async function checkHome(page, button, engine) {
+export async function checkHome(page: Page, button: ClickButton, engine: BrowserType) {
   for (const theme of ['dark', 'light']) {
     if (theme === 'light') {
       await page.setViewportSize({ width: 1440, height: 800 })
@@ -20,6 +22,8 @@ export async function checkHome(page, button, engine) {
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
         const last = await page.locator('.transaction').last().boundingBox()
         const cta = await page.locator('.home-add').boundingBox()
+        assert(last, 'Last transaction must be visible')
+        assert(cta, 'Add-operation button must be visible')
         assert(last.y + last.height <= cta.y, JSON.stringify({ last, cta }))
       }
       if (process.env.SHOTS) {

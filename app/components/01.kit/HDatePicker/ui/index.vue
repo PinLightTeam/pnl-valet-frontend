@@ -1,8 +1,19 @@
 <script setup lang="ts">
 import type { Limits } from '../model'
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch, watchEffect } from 'vue'
 import HIcon from '../../HIcon'
-import { clamp, display, iso, lengthOfMonth, localDay, months, parts, shift, valid, weekday, weekdays } from '../model'
+import {
+  clamp,
+  display,
+  iso,
+  lengthOfMonth,
+  localDay,
+  months,
+  parts,
+  shift,
+  valid,
+  weekday,
+  weekdays,
+} from '../model'
 
 const props = defineProps<Limits & { label: string, disabled?: boolean }>()
 const model = defineModel<string>({ required: true })
@@ -19,7 +30,9 @@ const choosing = ref(false)
 const yearText = ref('')
 const days = computed(() => {
   const { year, month } = current.value
-  return Array.from({ length: lengthOfMonth(year, month) }, (_, i) => iso(year, month, i + 1))
+  return Array.from({
+    length: lengthOfMonth(year, month),
+  }, (_, i) => iso(year, month, i + 1))
 })
 
 watchEffect(() => {
@@ -44,11 +57,12 @@ function position() {
 }
 
 function outside(event: Event) {
-  // WebKit focuses the enclosing dialog when a non-focusable area is clicked.
   if (event.type === 'focusin' && event.target === trigger.value?.closest('dialog'))
     return
-  if (!event.composedPath().includes(panel.value!) && !event.composedPath().includes(trigger.value!))
+  if (!event.composedPath().includes(panel.value!)
+    && !event.composedPath().includes(trigger.value!)) {
     close()
+  }
 }
 
 function escape(event: KeyboardEvent) {
@@ -76,7 +90,9 @@ function close(restore = false) {
 
 async function focusDay() {
   await nextTick()
-  panel.value?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus({ preventScroll: true })
+  panel.value?.querySelector<HTMLButtonElement>(
+    '[tabindex="0"]',
+  )?.focus({ preventScroll: true })
 }
 
 async function show() {

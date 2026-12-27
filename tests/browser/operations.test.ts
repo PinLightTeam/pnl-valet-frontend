@@ -1,10 +1,13 @@
+import type { Locator, Page } from 'playwright'
+import type { ClickButton } from './fixtures'
 import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import process from 'node:process'
-import { chromium, webkit } from 'playwright'
-import { checkHome } from './home.mjs'
+import { inject, it } from 'vitest'
+import { browsers, launchBrowser } from './fixtures'
+import { checkHome } from './home'
 
-async function checkWidths(page, button) {
+async function checkWidths(page: Page, button: ClickButton) {
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     for (const name of [
@@ -26,34 +29,31 @@ async function checkWidths(page, button) {
     }
   }
 }
-async function run() {
-  for (const engine of [chromium, webkit]) {
-    const browser = await engine.launch({
-      executablePath:
-        engine === chromium ? process.env.CHROMIUM_PATH : process.env.WEBKIT_PATH,
-    })
+it.each(browsers)('$name: accounts, operations, analytics, import and home', async ({ engine }) => {
+  const browser = await launchBrowser(engine)
+  try {
     const page = await browser.newPage({
       timezoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone,
     })
     page.setDefaultTimeout(5500)
-    const errors = []
+    const errors: string[] = []
     page.on('pageerror', e => errors.push(e.message))
-    const button = (name, scope = page) =>
+    const button = (name: string, scope: Page | Locator = page) =>
       scope.getByRole('button', { name, exact: true }).click()
     const dialog = page.locator('dialog[open]')
     const picker = page.locator('.category-menu:popover-open')
     const field = dialog.locator('.category-picker > button')
     const search = picker.getByRole('searchbox')
-    async function pick(group, child = 'Без подкатегории') {
+    async function pick(group: string, child = 'Без подкатегории') {
       await field.click()
       await button(group, picker)
       await button(child, picker)
     }
-    async function choose(name, value) {
+    async function choose(name: string, value: string) {
       await dialog.getByRole('combobox', { name, exact: true }).click()
       await page.getByRole('option', { name: value, exact: true }).click()
     }
-    async function fillName(type, name) {
+    async function fillName(type: string, name: string) {
       if (type === 'Расход')
         await dialog.locator('summary').click()
       await dialog.getByLabel('Название').fill(name)
@@ -69,7 +69,7 @@ async function run() {
       await button('Скрыть суммы')
       await page.reload()
       await page.getByRole('button', { name: 'Показать суммы' }).waitFor()
-      assert(!(await page.locator('.home').textContent()).includes('₽'))
+      assert(!(await page.locator('.home').textContent() ?? '').includes('₽'))
       await button('Показать суммы')
       await page.locator('.home-cards button').filter({ hasText: 'Карта' }).click()
       await button('+ Операция')
@@ -82,7 +82,7 @@ async function run() {
       await page.reload()
       await page.getByText('24 274,50 ₽', { exact: true }).waitFor()
       await button('+ Операция')
-      assert.match(await dialog.getByRole('combobox', { name: 'Счёт', exact: true }).textContent(), /Карта/)
+      assert.match(await dialog.getByRole('combobox', { name: 'Счёт', exact: true }).textContent() ?? '', /Карта/)
       await button('Закрыть', dialog)
     }
     async function checkCategories() {
@@ -141,7 +141,7 @@ async function run() {
       await button('Закрыть', dialog)
     }
     try {
-      await page.goto(process.env.VALET_URL || 'http://127.0.0.1:3000/')
+      await page.goto(inject('browserUrls').primary)
       await page.setViewportSize({ width: 390, height: 800 })
       await button('Добавить счёт')
       await dialog.getByLabel('Название').fill('Карта')
@@ -160,7 +160,7 @@ async function run() {
         ['Доход', 'Аванс', '5000', 'Зарплата'],
         ['Расход', 'Хлеб', '100.50', 'Питание / Продукты'],
         ['Перевод', 'Снятие', '10000', 'Кошелёк'],
-      ]) {
+      ] as const) {
         await button('+ Операция')
         await choose('Тип операции', type)
         await fillName(type, name)
@@ -170,15 +170,22 @@ async function run() {
           await choose('Куда', category)
         }
         else {
-          const [group, child] = category.split(' / ')
+          const [group = '', child] = category.split(' / ')
           await pick(group, child)
           assert.equal(await field.locator('.hui-select__value').textContent(), category)
         }
         await save()
       }
       if (process.env.OFFLINE) {
+        const manifestLink = page.locator('link[rel="manifest"]')
+        await manifestLink.waitFor({ state: 'attached' })
+        const href = await manifestLink.getAttribute('href')
+        assert(href, 'Expected a Web App Manifest')
+        const manifest = await page.request.get(new URL(href, page.url()).href)
+        assert(manifest.ok())
+        assert.equal((await manifest.json()).name, 'PnL Valet')
         await page.waitForFunction(
-          () => navigator.serviceWorker.controller !== null,
+          () => navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'),
         )
         await page.context().setOffline(true)
       }
@@ -200,7 +207,7 @@ async function run() {
       await button('Скачать копию')
       const file = await downloaded
       const stream = await file.createReadStream()
-      const chunks = []
+      const chunks: Buffer[] = []
       for await (const chunk of stream) chunks.push(chunk)
       const buffer = Buffer.concat(chunks)
       assert.equal(JSON.parse(buffer.toString()).operations.length, 3)
@@ -270,13 +277,12 @@ async function run() {
         await page
           .locator('body')
           .textContent()
-          .then(s => s.slice(0, 500)),
+          .then(s => s?.slice(0, 500)),
       )
       throw e
     }
-    finally {
-      await browser.close()
-    }
   }
-}
-run()
+  finally {
+    await browser.close()
+  }
+})

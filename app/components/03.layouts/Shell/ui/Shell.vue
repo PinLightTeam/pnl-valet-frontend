@@ -3,7 +3,6 @@ import {
   book,
   error,
   load,
-  offlineError,
   ready,
   save,
 } from '~/components/00.shared/stores'
@@ -15,6 +14,8 @@ import {
 } from '~/ui'
 
 const route = useRoute()
+const { $pwa } = useNuxtApp()
+const offlineError = computed(() => $pwa?.registrationError ?? false)
 const items = [
   { id: '/', label: 'Обзор', icon: 'home' },
   { id: '/operations', label: 'Операции', icon: 'list-check' },

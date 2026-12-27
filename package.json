@@ -7,19 +7,20 @@
     "node": "^26.0.0"
   },
   "scripts": {
-    "dev": "nuxt dev --host 127.0.0.1",
-    "build": "nuxt generate && node scripts/offline.mjs",
-    "generate": "nuxt generate && node scripts/offline.mjs",
+    "dev": "nuxt dev",
+    "build": "nuxt generate",
+    "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "nuxt typecheck && tsc -p tests/tsconfig.json",
     "-----------------------------------------------": "",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "------------------------------------------------": "",
     "postinstall": "nuxt prepare",
     "----------------------------------------------": "",
-    "test": "vitest run",
-    "test:browser": "node tests/browser.mjs"
+    "test": "vitest run --project unit",
+    "test:browser": "vitest run --project browser",
+    "test:all": "vitest run"
   },
   "dependencies": {
     "@iconify/vue": "5.0.1",
@@ -32,10 +33,12 @@
   "devDependencies": {
     "@antfu/eslint-config": "9.5.1",
     "@types/node": "^26.0.0",
+    "@vite-pwa/nuxt": "2.0.5",
     "eslint": "^10.0.0",
     "eslint-plugin-format": "^2.0.1",
     "fake-indexeddb": "^6.2.4",
     "jiti": "^2.7.0",
+    "magicast": "0.5.5",
     "playwright": "1.65.0",
     "sass-embedded": "1.108.2",
     "typescript": "6.0.3",
