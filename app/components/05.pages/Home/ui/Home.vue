@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
-import { balance, kinds, money, spent, today } from '~/components/00.shared/lib'
+import { balance, kinds, spent, today } from '~/components/00.shared/lib'
 import { active, book, sorted } from '~/components/00.shared/stores'
-import AccountEditor from '~/components/02.features/ledger/AccountEditor'
-import OperationEditor from '~/components/02.features/ledger/OperationEditor'
+import { openAccountEditor } from '~/components/02.features/ledger/AccountEditor'
+import { openOperationEditor } from '~/components/02.features/ledger/OperationEditor'
 import Goals from '~/components/02.features/planning/Goals'
 import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
 import History from '~/components/04.widgets/History'
 
-const account = ref<InstanceType<typeof AccountEditor>>()
-const operation = ref<InstanceType<typeof OperationEditor>>()
 const month = computed(() =>
   sorted.value.filter(o => o.date.startsWith(today().slice(0, 7))),
 )
@@ -56,9 +54,6 @@ const cards = computed(() => active.value.map(a => ({
 const overall = computed(() => cards.value.some(a => a.value === null)
   ? null
   : cards.value.reduce((sum, a) => sum + a.value!, 0))
-function display(value: number | null) {
-  return hidden.value ? '••••••' : money(value)
-}
 </script>
 
 <template>
@@ -78,7 +73,7 @@ function display(value: number | null) {
     <h-button
       v-if="active.length"
       aria-label="+ Операция"
-      @click="operation?.edit()"
+      @click="openOperationEditor(undefined, '', () => selected = '')"
     >
       <h-icon
         name="plus"
@@ -101,7 +96,7 @@ function display(value: number | null) {
         исчезнуть. Скачивайте копии в настройках.
       </p>
       <div class="actions">
-        <h-button @click="account?.edit()">
+        <h-button @click="openAccountEditor()">
           Добавить счёт
         </h-button><nuxt-link to="/settings">Восстановить копию</nuxt-link>
       </div>
@@ -114,7 +109,7 @@ function display(value: number | null) {
         <h-button
           variant="ghost"
           size="sm"
-          @click="account?.edit()"
+          @click="openAccountEditor()"
         >
           <h-icon
             name="plus"
@@ -136,7 +131,10 @@ function display(value: number | null) {
                 <h-icon :name="hidden ? 'eye-off' : 'eye'" />
               </h-button>
             </div>
-            <strong>{{ display(overall) }}</strong>
+            <strong><h-money
+              :value="overall"
+              :masked="hidden"
+            /></strong>
             <small v-if="overall === null">Укажите начальные остатки в разделе «Счета».</small>
           </h-card>
           <div class="section-head">
@@ -159,14 +157,17 @@ function display(value: number | null) {
                 :size="18"
               />{{ kinds[a.kind] }}</span>
               <b>{{ a.name }}</b>
-              <strong>{{ display(a.value) }}</strong>
+              <strong><h-money
+                :value="a.value"
+                :masked="hidden"
+              /></strong>
             </button>
           </div>
           <h-button
             class="home-add"
             size="lg"
             aria-label="+ Операция"
-            @click="operation?.edit(undefined, selected)"
+            @click="openOperationEditor(undefined, selected, () => selected = '')"
           >
             <h-icon
               name="plus"
@@ -183,11 +184,11 @@ function display(value: number | null) {
               /></nuxt-link>
             </div>
             <div class="overview-wallet__total">
-              <strong>{{ money(total('debit', 'cash')) }}</strong><small>Без накоплений и кредитного лимита</small><small v-if="active.some(a => a.opening === null)">Для точного итога задайте начальные остатки на счетах.</small>
+              <strong><h-money :value="total('debit', 'cash')" /></strong><small>Без накоплений и кредитного лимита</small><small v-if="active.some(a => a.opening === null)">Для точного итога задайте начальные остатки на счетах.</small>
             </div>
             <div class="overview-wallet__metrics">
-              <div><span class="overview-wallet__metric-icon"><h-icon name="shield" /></span><span><small>Накопления</small><strong>{{ money(total('savings')) }}</strong></span></div>
-              <div><span class="overview-wallet__metric-icon is-debt"><h-icon name="card" /></span><span><small>Долг по кредиткам</small><strong>{{ money(total('credit')) }}</strong></span></div>
+              <div><span class="overview-wallet__metric-icon"><h-icon name="shield" /></span><span><small>Накопления</small><strong><h-money :value="total('savings')" /></strong></span></div>
+              <div><span class="overview-wallet__metric-icon is-debt"><h-icon name="card" /></span><span><small>Долг по кредиткам</small><strong><h-money :value="total('credit')" /></strong></span></div>
             </div>
           </h-card>
           <h-card class="overview-plan">
@@ -196,7 +197,7 @@ function display(value: number | null) {
             </div>
             <div class="overview-plan__body">
               <div>
-                <h3>Доходы за месяц</h3><strong class="overview-plan__amount">{{ money(income) }}</strong><p class="muted">
+                <h3>Доходы за месяц</h3><strong class="overview-plan__amount"><h-money :value="income" /></strong><p class="muted">
                   {{ income ? 'Распределите доход между расходами и резервом.' : 'Добавьте доход, чтобы запланировать расходы и резерв.' }}
                 </p>
               </div>
@@ -216,7 +217,7 @@ function display(value: number | null) {
               /></nuxt-link>
             </div>
             <div class="overview-month__values">
-              <div><small>Получено</small><strong class="positive">{{ money(income) }}</strong></div><div><small>Потрачено</small><strong>{{ money(expenses) }}</strong></div>
+              <div><small>Получено</small><strong class="positive"><h-money :value="income" /></strong></div><div><small>Потрачено</small><strong><h-money :value="expenses" /></strong></div>
             </div>
             <h-progress
               v-if="income > 0"
@@ -224,7 +225,7 @@ function display(value: number | null) {
               :value="expenses / income * 100"
             />
             <p class="overview-month__difference muted">
-              Разница · {{ money(income - expenses) }}
+              Разница · <h-money :value="income - expenses" />
             </p>
           </h-card>
         </template>
@@ -237,16 +238,13 @@ function display(value: number | null) {
           </div><history
             :compact="!mobile"
             :mask-amounts="mobile && hidden"
-            :on-edit="row => operation?.edit(row)"
+            :on-edit="row => openOperationEditor(row, '', () => selected = '')"
             :rows="sorted.slice(0, 5)"
           />
         </h-card>
         <goals v-if="!mobile && (book.goals.length || active.some(a => a.kind === 'savings'))" />
       </div>
-    </template><account-editor ref="account" /><operation-editor
-      ref="operation"
-      @saved="selected = ''"
-    />
+    </template>
   </div>
 </template>
 

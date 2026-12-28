@@ -6,6 +6,7 @@ import process from 'node:process'
 import { inject, it } from 'vitest'
 import { browsers, launchBrowser } from './fixtures'
 import { checkHome } from './home'
+import { checkInputFill, checkNumericInput } from './input'
 
 async function checkWidths(page: Page, button: ClickButton) {
   for (const width of [320, 390, 768, 1024, 1440]) {
@@ -144,8 +145,8 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       await page.goto(inject('browserUrls').primary)
       await page.setViewportSize({ width: 390, height: 800 })
       await button('Добавить счёт')
-      await dialog.getByLabel('Название').fill('Карта')
-      await dialog.getByLabel('Начальный остаток').fill('20000')
+      await checkInputFill(dialog.getByLabel('Название'), page)
+      await checkNumericInput(dialog.getByLabel('Начальный остаток'), page)
       await save()
       await page.getByText('Нет операций').waitFor()
       await page.setViewportSize({ width: 1440, height: 800 })

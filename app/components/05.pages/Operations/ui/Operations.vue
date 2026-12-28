@@ -5,12 +5,11 @@ import { options, types } from '~/components/00.shared/lib'
 import { active, book } from '~/components/00.shared/stores'
 import CategoryPicker from '~/components/02.features/ledger/CategoryPicker'
 import CsvImport from '~/components/02.features/ledger/CsvImport'
-import OperationEditor from '~/components/02.features/ledger/OperationEditor'
+import { openOperationEditor } from '~/components/02.features/ledger/OperationEditor'
 import Period from '~/components/02.features/ledger/Period'
 import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
 import History from '~/components/04.widgets/History'
 
-const editor = ref<InstanceType<typeof OperationEditor>>()
 const { account, from, until, rows } = usePeriod()
 const query = useRoute().query.account
 account.value = typeof query === 'string' ? query : ''
@@ -40,7 +39,7 @@ const filtered = computed(() =>
     <h-button
       v-if="active.length"
       aria-label="+ Операция"
-      @click="editor?.edit()"
+      @click="openOperationEditor()"
     >
       <h-icon
         name="plus"
@@ -95,6 +94,7 @@ const filtered = computed(() =>
         />
       </div><div><history :rows="filtered" /></div>
     </h-card>
-    <operation-editor ref="editor" />
   </div>
 </template>
+
+<style lang="scss" scoped src="./style.scss" />

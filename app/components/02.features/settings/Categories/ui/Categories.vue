@@ -1,29 +1,14 @@
 <script setup lang="ts">
+import { openModelDialog } from '~/components/00.shared/composables/useModelDialog'
 import { useCategories } from '../model'
-import CategoryRemoval from './CategoryRemoval.vue'
+import CategoriesDialog from './CategoriesDialog.vue'
 
-const {
-  removal,
-  confirmRemoval,
-  remove,
-  draft,
-  editing,
-  edit,
-  open,
-  save,
-  options,
-  error,
-  book,
-  choices,
-  type,
-  query,
-  search,
-  groups,
-  current,
-  visibleChildren,
-  select,
-  inside,
-} = useCategories()
+const model = useCategories()
+const { options, type, query, search, groups, current, visibleChildren, select, inside } = model
+function edit(...args: Parameters<typeof model.edit>) {
+  model.edit(...args)
+  openModelDialog(CategoriesDialog, model, { title: () => model.removal.value ? 'Удаление категории' : 'Категория' })
+}
 </script>
 
 <template>
@@ -178,75 +163,6 @@ const {
         Выберите категорию, чтобы увидеть подкатегории
       </p>
     </div>
-    <h-dialog
-      v-model="open"
-      :title="removal ? 'Удаление категории' : 'Категория'"
-    >
-      <category-removal
-        v-if="removal"
-        :removal="removal"
-        @archive="save(true)"
-        @cancel="removal = undefined"
-        @remove="remove"
-      />
-      <form
-        v-else-if="draft"
-        class="stack"
-        @submit.prevent="save()"
-      >
-        <h-input
-          v-model="draft.name"
-          label="Название"
-          required
-          maxlength="120"
-        />
-        <template v-if="!editing">
-          <h-select
-            v-model="draft.type"
-            label="Тип"
-            :options="options({ income: 'Доход', expense: 'Расход' })"
-            @update:model-value="draft.parent = ''"
-          />
-          <h-select
-            v-model="draft.parent"
-            label="Родительская категория"
-            :options="[
-              { value: '', label: 'Нет' },
-              ...choices(
-                book.categories.filter(
-                  (c) => !c.parent && !c.archived && c.type === draft!.type,
-                ),
-              ),
-            ]"
-          />
-        </template>
-        <p
-          v-if="error"
-          role="alert"
-        >
-          {{ error }}
-        </p>
-        <h-button type="submit">
-          Сохранить
-        </h-button>
-        <h-button
-          v-if="editing"
-          variant="secondary"
-          @click="save(true)"
-        >
-          {{ draft.archived ? 'Вернуть' : 'В архив' }}
-        </h-button>
-        <template v-if="editing">
-          <small>Перед удалением можно проверить связанные операции и подкатегории.</small>
-          <h-button
-            variant="danger"
-            @click="confirmRemoval"
-          >
-            Удалить
-          </h-button>
-        </template>
-      </form>
-    </h-dialog>
   </h-card>
 </template>
 

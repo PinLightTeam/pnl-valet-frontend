@@ -17,6 +17,20 @@ export async function checkHome(page: Page, button: ClickButton, engine: Browser
       assert.equal(await page.locator('.transaction').count(), 5)
       assert.equal(await page.locator('.overview-plan').count(), Number(!mobile))
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      const links = page.locator('.section-head a')
+      assert.equal(await links.count(), mobile ? 2 : 3)
+      assert(await links.evaluateAll(elements => elements.every((link) => {
+        const text = [...link.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
+        const icon = link.querySelector('svg')
+        if (!text || !icon)
+          return false
+        const range = document.createRange()
+        range.selectNodeContents(text)
+        const label = range.getBoundingClientRect()
+        const arrow = icon.getBoundingClientRect()
+        return arrow.left >= label.right - 1 && Math.abs(arrow.top + arrow.height / 2 - label.top - label.height / 2) <= 4
+      })), `Section links must keep arrows on the same line at ${width}px`)
+
       if (mobile) {
         await page.locator('.day').first().waitFor()
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))

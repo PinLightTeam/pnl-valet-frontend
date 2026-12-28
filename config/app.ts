@@ -18,6 +18,6 @@ export const appConfig = {
 } satisfies NonNullable<NuxtConfig['app']>
 
 export const cssConfig = [
-  '~/style.scss',
-  '~/styles/valet.scss',
+  '~/assets/scss/normalize.scss',
+  '~/assets/scss/style.scss',
 ]

@@ -1,0 +1,47 @@
+.ledger {
+  .hui-segment-controls {
+    width: min(100%, 530px);
+  }
+  .line > .hui-button {
+    padding-inline: 10px;
+  }
+}
+.filters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  .filter-toggle {
+    display: none;
+  }
+  > :first-child {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 850px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .filters .filter-toggle {
+    display: flex;
+    grid-column: 1/-1;
+  }
+  .filters:not(.is-expanded) > :nth-child(n + 3) {
+    display: none;
+  }
+  .ledger :deep(.hui-segment-controls button) {
+    padding-inline: 0;
+    font-size: clamp(10px, 2.9vw, 13px);
+  }
+}
+@media (max-width: 360px) {
+  .ledger.hui-card {
+    padding-inline: 10px;
+  }
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+    > :first-child {
+      grid-column: auto;
+    }
+  }
+}

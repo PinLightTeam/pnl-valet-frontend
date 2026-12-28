@@ -5,7 +5,8 @@
   color: var(--hui-text);
   border-radius: var(--hui-radius-xl);
   padding: 24px;
-  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  width: min(var(--modal-width, 440px), calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   overflow: auto;
   box-shadow: var(--hui-shadow);
@@ -19,6 +20,33 @@
 .hui-dialog::backdrop {
   background: #08080bb0;
   backdrop-filter: blur(5px);
+  animation: hui-backdrop-in var(--hui-duration) var(--hui-ease);
+}
+.hui-dialog[open].is-closing {
+  pointer-events: none;
+  animation: hui-exit var(--hui-duration) var(--hui-ease) both;
+  &::backdrop {
+    animation: hui-backdrop-out var(--hui-duration) var(--hui-ease) both;
+  }
+}
+@keyframes hui-exit {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes hui-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hui-backdrop-out {
+  to {
+    opacity: 0;
+  }
 }
 .hui-dialog-header {
   display: flex;
@@ -42,7 +70,18 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hui-dialog[open] {
+  .hui-dialog[open],
+  .hui-dialog[open]::backdrop,
+  .hui-dialog[open].is-closing,
+  .hui-dialog[open].is-closing::backdrop {
     animation: none;
+  }
+}
+
+.hui-dialog form.stack {
+  gap: 14px;
+
+  > .hui-button {
+    width: 100%;
   }
 }

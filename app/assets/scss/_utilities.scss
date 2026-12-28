@@ -1,0 +1,64 @@
+.valet,
+.hui-dialog {
+  overflow-wrap: anywhere;
+  .stack {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .line,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .line {
+    justify-content: space-between;
+  }
+  .grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  }
+  .amount {
+    font-size: clamp(19px, 2vw, 26px);
+    letter-spacing: -1px;
+    display: block;
+  }
+  .positive {
+    color: var(--hui-success);
+  }
+  .negative,
+  [role='alert'] {
+    color: var(--hui-danger);
+  }
+  .row {
+    background: none;
+    border: 0;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hui-border);
+    width: 100%;
+    color: inherit;
+    text-align: left;
+    transition: color 0.18s;
+  }
+  button.row {
+    cursor: pointer;
+    &:hover {
+      color: var(--hui-accent);
+    }
+  }
+  small {
+    display: block;
+  }
+  h2 svg {
+    color: var(--hui-accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .valet * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

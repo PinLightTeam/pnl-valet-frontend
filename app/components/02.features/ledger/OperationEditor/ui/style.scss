@@ -1,0 +1,33 @@
+@use '~/assets/scss/mixins' as mixins;
+
+input[type='file']::file-selector-button {
+  @include mixins.file-selector;
+}
+
+.sources,
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  .hui-button {
+    padding-inline: 8px;
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+.receipt img {
+  width: 100%;
+}
+summary {
+  cursor: pointer;
+  color: var(--hui-muted);
+}
+details[open] > * {
+  margin-bottom: 10px;
+}
+:deep(input[inputmode='decimal']) {
+  font-size: 24px;
+  height: 52px;
+}

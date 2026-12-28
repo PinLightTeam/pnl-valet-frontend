@@ -1,11 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { balance, free, kinds, money } from '~/components/00.shared/lib'
 import { book } from '~/components/00.shared/stores'
-import AccountEditor from '~/components/02.features/ledger/AccountEditor'
+import { openAccountEditor } from '~/components/02.features/ledger/AccountEditor'
 import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
-
-const editor = ref<InstanceType<typeof AccountEditor>>()
 </script>
 
 <template>
@@ -15,7 +12,7 @@ const editor = ref<InstanceType<typeof AccountEditor>>()
   >
     <h-button
       aria-label="+ Добавить счёт"
-      @click="editor?.edit()"
+      @click="openAccountEditor()"
     >
       <h-icon
         name="plus"
@@ -35,12 +32,10 @@ const editor = ref<InstanceType<typeof AccountEditor>>()
           <h2>{{ a.name }}</h2>
         </div>
         <div>
-          <small>Остаток</small><strong class="accounts__balance">{{ money(balance(book, a)) }}</strong>
-          <small v-if="a.kind === 'credit'">Лимит {{ money(a.limit) }} · Доступно
-            {{
-              money(a.opening === null ? null : a.limit + balance(book, a)!)
-            }}</small>
-          <small v-if="a.kind === 'savings' && a.opening !== null">Свободно {{ money(free(book, a)) }}</small>
+          <small>Остаток</small><strong class="accounts__balance"><h-money :value="balance(book, a)" /></strong>
+          <small v-if="a.kind === 'credit'">Лимит <h-money :value="a.limit" /> · Доступно
+            <h-money :value="a.opening === null ? null : a.limit + balance(book, a)!" /></small>
+          <small v-if="a.kind === 'savings' && a.opening !== null">Свободно <h-money :value="free(book, a)" /></small>
           <p
             v-if="free(book, a) < -a.limit"
             role="alert"
@@ -52,7 +47,7 @@ const editor = ref<InstanceType<typeof AccountEditor>>()
         <div class="line accounts__actions">
           <nuxt-link :to="{ path: '/operations', query: { account: a.id } }">История</nuxt-link><h-button
             variant="secondary"
-            @click="editor?.edit(a)"
+            @click="openAccountEditor(a)"
           >
             Изменить
           </h-button>
@@ -61,12 +56,14 @@ const editor = ref<InstanceType<typeof AccountEditor>>()
     </div>
     <h-card
       v-if="!book.accounts.length"
-      class="overview-dashboard__empty"
+      class="accounts__empty"
     >
       <h-icon
         name="wallet"
         :size="36"
       /><h2>Пока нет счетов</h2><p>Добавьте счёт и укажите начальный остаток.</p>
-    </h-card><account-editor ref="editor" />
+    </h-card>
   </div>
 </template>
+
+<style lang="scss" scoped src="./style.scss" />

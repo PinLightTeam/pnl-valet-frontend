@@ -1,0 +1,32 @@
+.analytics-card :deep(.hui-motion-layout__content) {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.breakdown {
+  align-items: center;
+  .hui-donut {
+    max-width: 300px;
+  }
+  .dimmed {
+    color: var(--hui-muted);
+  }
+  .row {
+    padding: 8px 0;
+    gap: 4px;
+  }
+}
+.chart-total {
+  font-variant-numeric: tabular-nums;
+  color: var(--hui-accent);
+}
+.analytics-empty {
+  text-align: center;
+  padding: 36px 0;
+}
+@media (max-width: 700px) {
+  .chart-total {
+    display: block;
+    margin-top: 6px;
+  }
+}

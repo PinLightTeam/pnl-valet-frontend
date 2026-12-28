@@ -129,6 +129,14 @@ function move(days: number, months = 0) {
   void focusDay()
 }
 
+function onYearInput(event: Event) {
+  const input = event.target as HTMLInputElement
+  if (/^\d{0,4}$/.test(input.value))
+    yearText.value = input.value
+  else
+    input.value = yearText.value
+}
+
 function setYear(event: Event) {
   const input = event.target as HTMLInputElement
   if (/^\d{1,4}$/.test(input.value) && Number(input.value) > 0)
@@ -240,10 +248,11 @@ onBeforeUnmount(() => close())
           />
         </button>
         <input
-          v-model="yearText"
+          :value="yearText"
           aria-label="Год"
           maxlength="4"
           inputmode="numeric"
+          @input="onYearInput"
           @focus="($event.target as HTMLInputElement).select()"
           @blur="setYear"
           @keydown.enter.prevent="setYear($event); move(0)"

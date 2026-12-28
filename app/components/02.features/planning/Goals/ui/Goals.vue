@@ -1,7 +1,14 @@
 <script setup lang="ts">
+import { openModelDialog } from '~/components/00.shared/composables/useModelDialog'
 import { useGoals } from '../model'
+import GoalsDialog from './GoalsDialog.vue'
 
-const { savings, draft, amount, edit, commit, open, error, book, choices, money, accountName, free, funded } = useGoals()
+const model = useGoals()
+const { savings, book, money, accountName, free, funded } = model
+function edit(goal?: Parameters<typeof model.edit>[0]) {
+  model.edit(goal)
+  openModelDialog(GoalsDialog, model, { title: () => model.draft.value?.target ? model.draft.value.name : 'Новая цель' })
+}
 </script>
 
 <template>
@@ -26,7 +33,7 @@ const { savings, draft, amount, edit, commit, open, error, book, choices, money,
       :key="a.id"
       :class="{ negative: free(book, a) < 0 }"
     >
-      {{ a.name }} · Свободно {{ money(free(book, a)) }}
+      {{ a.name }} · Свободно <h-money :value="free(book, a)" />
       {{ free(book, a) < 0 ? '· Недостаточно покрытия' : '' }}
     </div>
     <div
@@ -38,65 +45,12 @@ const { savings, draft, amount, edit, commit, open, error, book, choices, money,
         @click="edit(g)"
       >
         <span>{{ g.name
-        }}<small>{{ accountName(g.account) }} · до {{ g.deadline }}</small></span><b>{{ money(funded(g)) }} / {{ money(g.target) }} ›</b>
+        }}<small>{{ accountName(g.account) }} · до {{ g.deadline }}</small></span><b><h-money :value="funded(g)" /> / {{ money(g.target) }} ›</b>
       </button>
       <h-progress
         :label="g.name"
         :value="(100 * funded(g)) / g.target"
       />
     </div>
-    <h-dialog
-      v-model="open"
-      :title="draft?.target ? draft.name : 'Новая цель'"
-    >
-      <form
-        v-if="draft"
-        class="stack"
-        @submit.prevent="commit(1)"
-      >
-        <template v-if="!draft.target">
-          <h-input
-            v-model="draft.name"
-            required
-            label="Название"
-          />
-          <h-select
-            v-model="draft.account"
-            label="Счёт"
-            :options="choices(savings)"
-          />
-          <h-date-picker
-            v-model="draft.deadline"
-            required
-            label="Срок"
-          />
-        </template>
-        <h-input
-          v-model="amount"
-          format="decimal"
-          required
-          label="Сумма, ₽"
-        />
-        <small>Распределение внутри счёта не меняет его баланс.</small>
-        <p
-          v-if="error"
-          role="alert"
-        >
-          {{ error }}
-        </p>
-        <h-button type="submit">
-          {{
-            draft.target ? 'Отложить' : 'Создать'
-          }}
-        </h-button>
-        <h-button
-          v-if="draft.target"
-          variant="secondary"
-          @click="commit(-1)"
-        >
-          Освободить
-        </h-button>
-      </form>
-    </h-dialog>
   </h-card>
 </template>

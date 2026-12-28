@@ -1,68 +1,88 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
-import { formatDecimal, normalizeDecimal, positionForRawOffset } from '../model/decimal'
+import type { NumericFormat } from '../model/decimal'
+import { computed, useId, watch } from 'vue'
+import { formatDecimal } from '../model/decimal'
+import { useNumericEditing } from '../model/numeric'
+import { useTypingAnimation } from '../model/typing'
 
 defineOptions({ inheritAttrs: false })
-const props = defineProps<{ label: string, hint?: string, error?: string, type?: 'text' | 'number' | 'search' | 'email', format?: 'decimal' }>()
+const props = defineProps<{ label: string, hint?: string, error?: string, type?: 'text' | 'number' | 'search' | 'email', format?: NumericFormat, allowNegative?: boolean }>()
 const model = defineModel<string>({ required: true })
 const id = useId()
-const display = computed(() => props.format === 'decimal' ? formatDecimal(model.value) : model.value)
+const numericFormat = computed(() => props.format ?? (props.type === 'number' ? 'integer' : undefined))
+const display = computed(() => numericFormat.value ? formatDecimal(model.value) : model.value)
+const inputMode = computed(() => numericFormat.value === 'integer' ? 'numeric' : numericFormat.value === 'decimal' ? 'decimal' : props.type === 'email' ? 'email' : undefined)
+const { beforeInput, inputValue } = useNumericEditing()
+const { typing, animate, stop, finish } = useTypingAnimation()
+watch(display, (value) => {
+  if (typing.value && typing.value.value !== value)
+    stop()
+})
+
+function onSelection(event: Event) {
+  const input = event.target as HTMLInputElement
+  if (input.selectionStart !== input.selectionEnd)
+    stop()
+}
 
 function onBeforeInput(event: InputEvent) {
-  if (props.format !== 'decimal')
+  stop()
+  const format = numericFormat.value
+  if (!format)
     return
   const input = event.target as HTMLInputElement
-  const start = input.selectionStart
-  if (start === null || start !== input.selectionEnd)
-    return
-  const backwards = event.inputType === 'deleteContentBackward' && input.value[start - 1] === ' '
-  const forwards = event.inputType === 'deleteContentForward' && input.value[start] === ' '
-  if (!backwards && !forwards)
-    return
-  event.preventDefault()
-  const raw = normalizeDecimal(input.value)
-  const offset = normalizeDecimal(input.value.slice(0, start)).length
-  const removal = backwards ? offset - 1 : offset
-  const next = raw.slice(0, removal) + raw.slice(removal + 1)
-  input.value = formatDecimal(next)
-  model.value = next
-  const caret = positionForRawOffset(input.value, removal)
-  input.setSelectionRange(caret, caret)
+  const raw = beforeInput(input, event, format, !!props.allowNegative)
+  if (raw !== undefined)
+    model.value = raw
 }
 
 function onInput(event: Event) {
+  const previous = display.value
   const input = event.target as HTMLInputElement
-  if (props.format !== 'decimal') {
-    model.value = input.value
+  const format = numericFormat.value
+  const raw = format ? inputValue(input, previous, format, !!props.allowNegative) : input.value
+  if (raw === undefined) {
+    stop()
     return
   }
-  const rawOffset = normalizeDecimal(input.value.slice(0, input.selectionStart ?? input.value.length)).length
-  const raw = normalizeDecimal(input.value)
-  const formatted = formatDecimal(raw)
-  if (input.value !== formatted) {
-    input.value = formatted
-    const position = positionForRawOffset(formatted, rawOffset)
-    input.setSelectionRange(position, position)
-  }
   model.value = raw
+  animate(input, event as InputEvent, previous)
 }
 </script>
 
 <template>
   <div class="hui-field hui-input-field">
     <label :for="id">{{ label }}</label>
-    <input
-      v-bind="$attrs"
-      :id="id"
-      :value="display"
-      class="hui-input"
-      :type="format === 'decimal' ? 'text' : (type || 'text')"
-      :inputmode="format === 'decimal' ? 'decimal' : undefined"
-      :aria-invalid="!!error"
-      :aria-describedby="error || hint ? `${id}-hint` : undefined"
-      @beforeinput="onBeforeInput"
-      @input="onInput"
-    >
+    <div class="hui-input-wrap">
+      <input
+        v-bind="$attrs"
+        :id="id"
+        :value="display"
+        class="hui-input"
+        :class="{ 'hui-input--typing': typing }"
+        :type="numericFormat ? 'text' : (type || 'text')"
+        :inputmode="inputMode"
+        :aria-invalid="!!error"
+        :aria-describedby="error || hint ? `${id}-hint` : undefined"
+        @beforeinput="onBeforeInput"
+        @input="onInput"
+        @blur="stop"
+        @select="onSelection"
+        @scroll="stop"
+        @pointerdown="stop"
+        @compositionstart="stop"
+      >
+      <span
+        v-if="typing"
+        class="hui-input-typing"
+        :style="typing.style"
+        aria-hidden="true"
+      ><span class="hui-input-typing__text">{{ typing.before }}<span
+        :key="typing.id"
+        class="hui-input-typing__character"
+        @animationend="finish(typing.id)"
+      >{{ typing.added }}</span>{{ typing.after }}</span></span>
+    </div>
     <small
       v-if="error || hint"
       :id="`${id}-hint`"

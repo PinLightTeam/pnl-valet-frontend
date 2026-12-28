@@ -49,7 +49,7 @@ OFFLINE=1 bun run test:browser
 В app/components зависимости направлены к нижним слоям через index.ts.
 
 - 00.shared содержит доменную модель, проверку схемы и расчёты в lib, интерфейс Repository и адаптер IndexedDB в services, реактивное состояние в stores и composables.
-- 01.kit содержит Hell UI и локальные иконки. Публичные index.ts компонентов UI-kit автоматически регистрируются сканером config/components.ts; внутренние model/ui не сканируются. Maple Mono и SCSS-токены находятся в app/styles.
+- 01.kit содержит Hell UI и локальные иконки. Публичные index.ts компонентов UI-kit автоматически регистрируются сканером config/components.ts; внутренние model/ui не сканируются. Maple Mono находится в app/assets/fonts, общие SCSS (включая normalize) — в app/assets/scss.
 - 02.features содержит формы и модели счетов, операций, импорта, планирования и настроек.
 - 03.layouts отвечает за оболочку и навигацию, 04.widgets за историю, 05.pages за экраны, 06.app за запуск приложения.
 - app/pages и app/layouts связывают компоненты с Nuxt. Прототип живёт в app/prototype.

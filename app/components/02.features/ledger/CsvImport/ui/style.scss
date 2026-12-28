@@ -1,0 +1,5 @@
+@use '~/assets/scss/mixins' as mixins;
+
+input[type='file']::file-selector-button {
+  @include mixins.file-selector;
+}

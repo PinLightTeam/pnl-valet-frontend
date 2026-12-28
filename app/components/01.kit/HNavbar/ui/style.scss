@@ -206,3 +206,9 @@
     transition: none;
   }
 }
+
+@media (max-width: 360px) {
+  .hui-navbar__item {
+    font-size: 9px;
+  }
+}

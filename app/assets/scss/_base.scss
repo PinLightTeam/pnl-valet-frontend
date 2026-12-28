@@ -1,0 +1,43 @@
+body {
+  margin: 0;
+  font-family: var(--hui-font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--hui-text);
+  background: var(--hui-bg);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select {
+  font-family: inherit;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 18px;
+  letter-spacing: -0.35px;
+  line-height: 1.3;
+  font-weight: 650;
+}
+small,
+.muted {
+  color: var(--hui-muted);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--hui-accent);
+  outline-offset: 3px;
+}
+h3 {
+  margin: 0;
+}
+html {
+  scrollbar-gutter: stable;
+}
+a {
+  color: var(--hui-accent);
+}

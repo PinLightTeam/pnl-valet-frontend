@@ -125,6 +125,8 @@ it.each(browsers)('$name: category settings, deletion and reassignment', async (
       await detail.getByText(name, { exact: true }).waitFor()
     }
     await page.mouse.click(2, 2)
+    await dialog.waitFor({ state: 'hidden' })
+    await click('Добавить категорию')
     await save('Тест')
     await click('Добавить подкатегорию')
     assert.match(await dialog.getByRole('combobox', { name: 'Родительская категория' }).textContent() ?? '', /Тест/)

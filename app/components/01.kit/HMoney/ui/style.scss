@@ -1,0 +1,20 @@
+.hui-money {
+  display: inline-grid;
+  grid-template-areas: 'amount';
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  vertical-align: baseline;
+
+  &::before {
+    grid-area: amount;
+    content: attr(data-reserve);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  &__value {
+    grid-area: amount;
+  }
+}

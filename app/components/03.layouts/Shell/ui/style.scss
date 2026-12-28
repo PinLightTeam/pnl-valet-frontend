@@ -1,29 +1,171 @@
-@use '../../../../styles/finance/layout';
-@use '../../../../styles/finance/finance';
-@use '../../../../styles/finance/accounts';
-@use '../../../../styles/finance/overview';
-@use '../../../../styles/finance/responsive';
-
-.valet {
-  .top-actions .hui-badge::first-letter {
-    text-transform: uppercase;
+.shell {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: 206px minmax(0, 1fr);
+}
+.sidebar {
+  padding: 12px 0 12px 12px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  min-height: 0;
+}
+@media (min-width: 561px) {
+  .sidebar :deep(.hui-navbar__logo) {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding-inline: 4px;
+    background: transparent;
+    color: var(--hui-text);
+    justify-items: start;
+    text-align: left;
   }
-  .page-view {
-    display: flow-root;
-  }
-  .page-title + * {
-    margin-top: 0;
-  }
-  .section-head a,
-  .accounts__actions a {
-    display: inline-flex;
+  .brand {
+    display: flex;
     align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    color: var(--hui-on-accent);
+    background: var(--hui-accent);
+  }
+  .brand-copy strong {
+    display: block;
+    font-size: 20px;
+    letter-spacing: -1.1px;
+    font-weight: 750;
+    line-height: 1.1;
+  }
+  .brand-dot {
+    color: var(--hui-accent);
+  }
+  .brand-copy small {
+    display: block;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 561px) and (max-width: 850px) {
+  .brand {
+    gap: 8px;
+  }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+  .brand-copy strong {
+    font-size: 18px;
+  }
+  .brand-copy small {
+    font-size: 10px;
+  }
+}
+main {
+  min-width: 0;
+}
+.topbar {
+  min-height: 72px;
+  border-bottom: 1px solid var(--hui-border);
+  padding: 15px clamp(18px, 4vw, 42px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.breadcrumb,
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--hui-muted);
+  font-size: 13px;
+}
+.breadcrumb span {
+  color: var(--hui-text);
+}
+.avatar {
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: var(--hui-surface);
+  border: 1px solid var(--hui-border);
+  display: grid;
+  place-items: center;
+  color: var(--hui-accent);
+  font-weight: 700;
+}
+.content {
+  max-width: 1480px;
+  padding: 35px clamp(18px, 4vw, 42px) 18px;
+  margin: auto;
+}
+.page-view {
+  animation: hui-page-enter var(--hui-duration) var(--hui-ease);
+}
+@keyframes hui-page-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-view {
+    animation: none;
+  }
+}
+
+@media (max-width: 850px) {
+  .shell {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .shell {
+    display: block;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .sidebar {
+    position: fixed;
+    top: auto;
+    bottom: max(8px, calc(env(safe-area-inset-bottom) - 10px));
+    left: 8px;
+    right: 8px;
+    height: auto;
+    z-index: 10;
+    padding: 0;
+  }
+  .topbar {
+    padding: 12px 16px;
+    min-height: 60px;
+  }
+  .top-actions {
     gap: 6px;
-    color: var(--hui-muted);
-    font-size: 12px;
-    text-decoration: none;
-    &:hover {
-      color: var(--hui-accent);
-    }
+  }
+  .top-actions > .hui-badge {
+    display: none;
+  }
+  .content {
+    padding: 23px 13px 8px;
+  }
+}
+.mobile-action {
+  display: none;
+}
+@media (max-width: 560px) {
+  .top-actions > [aria-label='Переключить тему'] {
+    display: none;
+  }
+  .top-actions > .mobile-action {
+    display: inline-flex;
   }
 }

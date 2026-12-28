@@ -20,3 +20,5 @@ defineProps<{
     <slot />
   </div>
 </template>
+
+<style lang="scss" scoped src="./page-title.scss" />

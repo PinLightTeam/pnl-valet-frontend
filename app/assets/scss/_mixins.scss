@@ -17,6 +17,7 @@
 }
 
 @mixin field {
+  min-width: 0;
   display: grid;
   gap: 7px;
   color: var(--hui-text);
@@ -41,4 +42,27 @@
   background: var(--hui-surface);
   color: var(--hui-text);
   font-size: 14px;
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    border-color: var(--hui-accent);
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+}
+
+@mixin file-selector {
+  border: 0;
+  border-radius: var(--hui-radius);
+  padding: 10px;
+  cursor: pointer;
+  color: var(--hui-text);
+  background: var(--hui-surface);
+  font: inherit;
 }

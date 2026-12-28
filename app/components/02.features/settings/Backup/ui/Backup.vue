@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { openModelDialog } from '~/components/00.shared/composables/useModelDialog'
 import { useBackup } from '../model'
+import BackupDialog from './BackupDialog.vue'
 
 const picker = ref<HTMLInputElement>()
-const {
-  fileName,
-  previewError,
-  copy,
-  open,
-  download,
-  preview,
-  restore,
-  busy,
-  error,
-} = useBackup()
+const model = useBackup()
+const { fileName, previewError, download } = model
+async function preview(event: Event) {
+  await model.preview(event)
+  if (model.open.value)
+    openModelDialog(BackupDialog, model, { title: 'Заменить все данные?' })
+}
 </script>
 
 <template>
@@ -62,37 +60,6 @@ const {
     >
       {{ fileName }} — {{ previewError }}
     </p>
-    <h-dialog
-      v-model="open"
-      title="Заменить все данные?"
-    >
-      <div
-        v-if="copy"
-        class="stack"
-      >
-        <p>
-          <strong class="backup__file">{{ fileName }}</strong>
-          Счетов — {{ copy.accounts.length }},
-          операций — {{ copy.operations.length }},
-          целей — {{ copy.goals.length }},
-          планов — {{ copy.plans.length }}.
-        </p>
-        <p>Перед заменой текущая копия будет скачана и сохранена в браузере.</p>
-        <p
-          v-if="error"
-          role="alert"
-        >
-          {{ error }}
-        </p>
-        <h-button
-          variant="danger"
-          :loading="busy"
-          @click="restore"
-        >
-          Заменить данные
-        </h-button>
-      </div>
-    </h-dialog>
   </h-card>
 </template>
 

@@ -3,13 +3,23 @@ export function normalizeDecimal(value: string) {
   return value.replace(/\s/g, '').replace(',', '.')
 }
 
+export type NumericFormat = 'decimal' | 'integer'
+
+export function isNumericDraft(value: string, format: NumericFormat, allowNegative = false) {
+  const raw = normalizeDecimal(value)
+  if (!allowNegative && raw.startsWith('-'))
+    return false
+  return (format === 'integer' ? /^-?\d{0,9}$/ : /^-?\d{0,9}(?:\.\d{0,2})?$/).test(raw)
+}
+
 export function formatDecimal(value: string) {
   const raw = normalizeDecimal(value)
-  const match = /^(\d*)(?:\.(\d*))?$/.exec(raw)
+  const match = /^(-?)(\d*)(?:\.(\d*))?$/.exec(raw)
   if (!match)
     return raw
-  const integer = (match[1] ?? '').replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
-  return match[2] === undefined ? integer : `${integer},${match[2]}`
+  const integer = (match[2] ?? '').replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+  const signed = `${match[1] ?? ''}${integer}`
+  return match[3] === undefined ? signed : `${signed},${match[3]}`
 }
 
 export function positionForRawOffset(value: string, offset: number) {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { title, usePeriod } from '~/components/00.shared/composables'
-import { money, spent } from '~/components/00.shared/lib'
+import { spent } from '~/components/00.shared/lib'
 import { book } from '~/components/00.shared/stores'
 import Period from '~/components/02.features/ledger/Period'
 import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
@@ -71,7 +71,7 @@ watch(parent, () => {
       />
     </h-card>
     <h-card
-      class="stack"
+      class="stack analytics-card"
       animate-size
     >
       <div class="line">
@@ -79,13 +79,7 @@ watch(parent, () => {
           {{
             selected ? title(selected) : parent ? title(parent) : 'Чистые расходы'
           }}
-          <span class="chart-total">{{
-            money(
-              expenses
-                .filter((o) => !selected || o.category === selected)
-                .reduce((n, o) => n + spent(o), 0),
-            )
-          }}</span>
+          <span class="chart-total"><h-money :value="expenses.filter(o => !selected || o.category === selected).reduce((n, o) => n + spent(o), 0)" /></span>
         </h2>
         <h-button
           v-if="parent"
@@ -109,9 +103,7 @@ watch(parent, () => {
           label="Расходы"
           @select="drill"
         >
-          <small>На кольце</small><b class="amount">{{
-            money(visible.reduce((n, g) => n + g.value, 0))
-          }}</b>
+          <small>На кольце</small><b class="amount"><h-money :value="visible.reduce((n, g) => n + g.value, 0)" /></b>
         </h-donut-chart>
         <div>
           <div
@@ -130,7 +122,7 @@ watch(parent, () => {
               />
             </h-button>
             <div class="actions">
-              <b>{{ money(g.value) }}</b>
+              <b><h-money :value="g.value" /></b>
               <h-button
                 v-if="g.value > 0"
                 icon
@@ -153,10 +145,12 @@ watch(parent, () => {
       </div>
       <p
         v-else
-        class="history-empty muted"
+        class="analytics-empty muted"
       >
         За этот период расходов нет
       </p>
     </h-card>
   </div>
 </template>
+
+<style lang="scss" scoped src="./style.scss" />

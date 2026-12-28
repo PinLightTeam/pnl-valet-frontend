@@ -2,11 +2,10 @@
 import type { Operation } from '~/components/00.shared/lib'
 import { accountName, title } from '~/components/00.shared/composables'
 import { money, types } from '~/components/00.shared/lib'
-import OperationEditor from '~/components/02.features/ledger/OperationEditor'
+import { openOperationEditor } from '~/components/02.features/ledger/OperationEditor'
 
 defineProps<{ rows: Operation[], compact?: boolean, maskAmounts?: boolean, onEdit?: (row: Operation) => void }>()
 const icons = { expense: 'bag', income: 'income', transfer: 'arrow-right', refund: 'reply' }
-const editor = ref<InstanceType<typeof OperationEditor>>()
 </script>
 
 <template>
@@ -28,7 +27,7 @@ const editor = ref<InstanceType<typeof OperationEditor>>()
     }}</small>
     <button
       class="transaction"
-      @click="onEdit ? onEdit(o) : editor?.edit(o)"
+      @click="onEdit ? onEdit(o) : openOperationEditor(o)"
     >
       <span
         class="transaction-icon"
@@ -46,8 +45,6 @@ const editor = ref<InstanceType<typeof OperationEditor>>()
       >{{ maskAmounts ? '••••••' : o.type === 'expense' ? '−' : o.to ? '↔' : '+' }}<template v-if="!maskAmounts">{{ money(o.amount) }}</template><small v-if="!compact">{{ types[o.type] }}</small></b>
     </button>
   </template>
-  <operation-editor
-    v-if="!onEdit"
-    ref="editor"
-  />
 </template>
+
+<style lang="scss" scoped src="./style.scss" />
