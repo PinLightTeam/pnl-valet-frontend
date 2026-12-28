@@ -76,8 +76,8 @@
   &-add {
     min-height: 52px;
     position: fixed;
-    bottom: calc(96px + env(safe-area-inset-bottom));
-    inset-inline: 16px;
+    bottom: var(--hui-mobile-nav-space);
+    inset-inline: calc(16px + var(--hui-safe-left)) calc(16px + var(--hui-safe-right));
     width: auto;
     z-index: 9;
   }

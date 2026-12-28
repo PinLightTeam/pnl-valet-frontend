@@ -1,4 +1,11 @@
 :root {
+  --hui-safe-top: env(safe-area-inset-top, 0px);
+  --hui-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --hui-safe-left: env(safe-area-inset-left, 0px);
+  --hui-safe-right: env(safe-area-inset-right, 0px);
+  --hui-mobile-nav-height: 62px;
+  --hui-mobile-nav-bottom: calc(var(--hui-safe-bottom) + 8px);
+  --hui-mobile-nav-space: calc(var(--hui-mobile-nav-height) + var(--hui-mobile-nav-bottom) + 12px);
   --hui-font: 'Maple Mono', ui-monospace, Menlo, Consolas, monospace;
   --hui-radius-sm: 8px;
   --hui-radius: 12px;

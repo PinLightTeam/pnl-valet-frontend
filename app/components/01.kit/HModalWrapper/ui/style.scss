@@ -6,8 +6,9 @@
   border-radius: var(--hui-radius-xl);
   padding: 24px;
   margin: auto;
-  width: min(var(--modal-width, 440px), calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
+  inset: var(--hui-safe-top) var(--hui-safe-right) var(--hui-safe-bottom) var(--hui-safe-left);
+  width: min(var(--modal-width, 440px), calc(100vw - 32px - var(--hui-safe-left) - var(--hui-safe-right)));
+  max-height: calc(100dvh - 32px - var(--hui-safe-top) - var(--hui-safe-bottom));
   overflow: auto;
   box-shadow: var(--hui-shadow);
 }

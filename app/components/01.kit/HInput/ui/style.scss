@@ -11,6 +11,10 @@
   @include mixins.control;
   @include mixins.input;
 
+  @media (max-width: 560px) {
+    font-size: 16px;
+  }
+
   &--typing {
     -webkit-text-fill-color: transparent;
     caret-color: var(--hui-text);

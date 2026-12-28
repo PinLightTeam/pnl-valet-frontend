@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   book,
+  busy,
   error,
   load,
   ready,
@@ -24,9 +25,12 @@ const date = new Intl.DateTimeFormat('ru-RU', {
   month: 'long',
   year: 'numeric',
 }).format(new Date()).replace(/ г\.$/, '')
+const themeIcons = { dark: 'weather-moon', light: 'weather-sun', system: 'monitor' }
+const themeLabels = { dark: 'Тёмная', light: 'Светлая', system: 'Системная' }
+const nextTheme = { dark: 'light', light: 'system', system: 'dark' } as const
 function toggleTheme() {
   save((s) => {
-    s.theme = s.theme === 'light' ? 'dark' : 'light'
+    s.theme = nextTheme[s.theme]
   })
 }
 </script>
@@ -74,11 +78,13 @@ function toggleTheme() {
             icon
             variant="secondary"
             aria-label="Переключить тему"
-            :disabled="!ready"
+            :title="`Тема: ${themeLabels[book.theme]}`"
+            :data-theme-mode="book.theme"
+            :disabled="!ready || busy"
             @click="toggleTheme"
           >
             <h-icon
-              :name="book.theme === 'light' ? 'weather-moon' : 'weather-sun'"
+              :name="themeIcons[book.theme]"
               :size="17"
             />
           </h-button>
@@ -97,6 +103,19 @@ function toggleTheme() {
         </div>
       </header>
       <div class="content">
+        <div
+          v-if="$pwa?.needRefresh"
+          class="pwa-update"
+        >
+          <small>Доступна новая версия</small>
+          <h-button
+            size="sm"
+            :disabled="busy"
+            @click="$pwa.updateServiceWorker(true)"
+          >
+            Обновить приложение
+          </h-button>
+        </div>
         <div
           :key="path"
           class="page-view"

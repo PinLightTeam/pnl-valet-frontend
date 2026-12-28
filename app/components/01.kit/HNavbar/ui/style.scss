@@ -137,7 +137,7 @@
     grid-template-columns: repeat(var(--hui-nav-count), minmax(0, 1fr));
     padding: var(--hui-nav-pad);
     gap: 0;
-    height: 60px;
+    height: calc(var(--hui-mobile-nav-height) - 2px);
     box-sizing: border-box;
     touch-action: none;
     user-select: none;

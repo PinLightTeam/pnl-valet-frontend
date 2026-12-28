@@ -1,13 +1,15 @@
 .shell {
   display: grid;
+  min-height: 100vh;
   min-height: 100dvh;
+  padding-inline: var(--hui-safe-left) var(--hui-safe-right);
   grid-template-columns: 206px minmax(0, 1fr);
 }
 .sidebar {
   padding: 12px 0 12px 12px;
   position: sticky;
-  top: 0;
-  height: 100dvh;
+  top: var(--hui-safe-top);
+  height: calc(100dvh - var(--hui-safe-top) - var(--hui-safe-bottom));
   min-height: 0;
 }
 @media (min-width: 561px) {
@@ -74,7 +76,7 @@ main {
 .topbar {
   min-height: 72px;
   border-bottom: 1px solid var(--hui-border);
-  padding: 15px clamp(18px, 4vw, 42px);
+  padding: calc(15px + var(--hui-safe-top)) clamp(18px, 4vw, 42px) 15px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -132,40 +134,70 @@ main {
 @media (max-width: 560px) {
   .shell {
     display: block;
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    padding-bottom: var(--hui-mobile-nav-space);
   }
   .sidebar {
     position: fixed;
     top: auto;
-    bottom: max(8px, calc(env(safe-area-inset-bottom) - 10px));
-    left: 8px;
-    right: 8px;
+    bottom: var(--hui-mobile-nav-bottom);
+    left: calc(8px + var(--hui-safe-left));
+    right: calc(8px + var(--hui-safe-right));
     height: auto;
     z-index: 10;
     padding: 0;
   }
   .topbar {
-    padding: 12px 16px;
-    min-height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    background: var(--hui-bg);
+    padding: calc(6px + var(--hui-safe-top)) 16px 6px;
+    min-height: calc(50px + var(--hui-safe-top));
   }
   .top-actions {
     gap: 6px;
+    flex-shrink: 0;
+  }
+  .breadcrumb {
+    min-width: 0;
+    gap: 6px;
+    white-space: nowrap;
+
+    svg {
+      flex: none;
+    }
+
+    span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
   .top-actions > .hui-badge {
     display: none;
   }
   .content {
-    padding: 23px 13px 8px;
+    padding: 14px 13px 8px;
   }
 }
 .mobile-action {
   display: none;
 }
 @media (max-width: 560px) {
-  .top-actions > [aria-label='Переключить тему'] {
-    display: none;
-  }
   .top-actions > .mobile-action {
     display: inline-flex;
   }
+}
+
+.pwa-update {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  border: 1px solid var(--hui-border);
+  border-radius: var(--hui-radius);
+  background: var(--hui-panel);
 }

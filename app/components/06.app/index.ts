@@ -2,15 +2,30 @@ import { book, connect, load } from '../00.shared/stores'
 
 export function useInit() {
   let disconnect: (() => void) | undefined
+  const systemLight = ref(false)
+  let preference: MediaQueryList | undefined
+  function updateSystemTheme() {
+    systemLight.value = preference?.matches ?? false
+  }
+  const themeColor = computed(() => book.value.theme === 'light' || (book.value.theme === 'system' && systemLight.value)
+    ? '#f4f3f8'
+    : '#111116')
+  useHead(computed(() => ({
+    htmlAttrs: {
+      'data-hui-theme': book.value.theme,
+      'data-hui-accent': book.value.accent,
+    },
+    meta: [{ name: 'theme-color', content: themeColor.value }],
+  })))
   onMounted(() => {
+    preference = matchMedia('(prefers-color-scheme: light)')
+    updateSystemTheme()
+    preference.addEventListener('change', updateSystemTheme)
     disconnect = connect()
     load()
   })
-  onUnmounted(() => disconnect?.())
-  watchEffect(() => {
-    if (import.meta.client) {
-      document.documentElement.dataset.huiTheme = book.value.theme
-      document.documentElement.dataset.huiAccent = book.value.accent
-    }
+  onUnmounted(() => {
+    preference?.removeEventListener('change', updateSystemTheme)
+    disconnect?.()
   })
 }
