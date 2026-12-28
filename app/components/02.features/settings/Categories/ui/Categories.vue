@@ -1,13 +1,4 @@
 <script setup lang="ts">
-import {
-  HButton,
-  HCard,
-  HDialog,
-  HIcon,
-  HInput,
-  HSegmented,
-  HSelect,
-} from '~/ui'
 import { useCategories } from '../model'
 import CategoryRemoval from './CategoryRemoval.vue'
 

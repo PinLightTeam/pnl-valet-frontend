@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { HButton, HCard, HDialog, HIcon } from '~/ui'
 import { useBackup } from '../model'
 
 const picker = ref<HTMLInputElement>()

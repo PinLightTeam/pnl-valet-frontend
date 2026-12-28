@@ -4,7 +4,6 @@ import { balance, free, kinds, money } from '~/components/00.shared/lib'
 import { book } from '~/components/00.shared/stores'
 import AccountEditor from '~/components/02.features/ledger/AccountEditor'
 import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
-import { HButton, HCard, HIcon } from '~/ui'
 
 const editor = ref<InstanceType<typeof AccountEditor>>()
 </script>

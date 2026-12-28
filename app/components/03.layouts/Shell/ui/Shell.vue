@@ -6,12 +6,6 @@ import {
   ready,
   save,
 } from '~/components/00.shared/stores'
-import {
-  HBadge,
-  HButton,
-  HIcon,
-  HNavbar,
-} from '~/ui'
 
 const route = useRoute()
 const { $pwa } = useNuxtApp()

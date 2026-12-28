@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { HButton, HCard, HDatePicker, HDialog, HIcon, HInput, HProgress, HSelect } from '~/ui'
 import { useGoals } from '../model'
 
 const { savings, draft, amount, edit, commit, open, error, book, choices, money, accountName, free, funded } = useGoals()

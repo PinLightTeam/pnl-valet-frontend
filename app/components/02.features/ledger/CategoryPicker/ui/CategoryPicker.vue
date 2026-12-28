@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { PickerProps } from '../model'
 import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue'
-import { HIcon } from '~/ui'
 import { usePicker } from '../model'
 
 const props = defineProps<PickerProps>()

@@ -7,7 +7,6 @@ import OperationEditor from '~/components/02.features/ledger/OperationEditor'
 import Goals from '~/components/02.features/planning/Goals'
 import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
 import History from '~/components/04.widgets/History'
-import { HButton, HCard, HIcon, HProgress } from '~/ui'
 
 const account = ref<InstanceType<typeof AccountEditor>>()
 const operation = ref<InstanceType<typeof OperationEditor>>()

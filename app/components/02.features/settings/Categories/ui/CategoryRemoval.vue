@@ -2,7 +2,6 @@
 import type { removalPlan } from '~/components/00.shared/lib/categoryRemoval'
 import { title } from '~/components/00.shared/composables'
 import { busy, error } from '~/components/00.shared/stores'
-import { HButton, HSelect } from '~/ui'
 
 defineProps<{ removal: ReturnType<typeof removalPlan> }>()
 const emit = defineEmits<{ archive: [], cancel: [], remove: [destination: string] }>()

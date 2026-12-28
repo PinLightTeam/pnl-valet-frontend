@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import HMotionLayout from '../../HMotionLayout'
-
 defineProps<{ animateSize?: boolean }>()
 </script>
 

@@ -3,7 +3,6 @@ import { title } from '~/components/00.shared/composables'
 import { book } from '~/components/00.shared/stores'
 import CategoryPicker from '~/components/02.features/ledger/CategoryPicker'
 import CsvImport from '~/components/02.features/ledger/CsvImport'
-import { HButton, HDatePicker, HDialog, HInput, HSelect } from '~/ui'
 import { useOperationEditor } from '../model'
 
 const emit = defineEmits<{ saved: [] }>()

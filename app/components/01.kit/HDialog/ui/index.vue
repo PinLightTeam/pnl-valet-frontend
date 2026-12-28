@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import HButton from '../../HButton'
-import HIcon from '../../HIcon'
 import { createDialogResize } from '../model/resize'
 
 defineProps<{ title: string }>()

@@ -1,6 +1,7 @@
-import type { Server } from 'node:http'
+import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import type { TestProject } from 'vitest/node'
 import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
@@ -16,10 +17,21 @@ const mime: Record<string, string> = {
   '.woff2': 'font/woff2',
 }
 
+function serveGuest(req: IncomingMessage, res: ServerResponse) {
+  const guest = req.headers.cookie?.match(/(?:^|; )testGuest=([\w-]+)/)?.[1] ?? randomUUID()
+  res.writeHead(200, {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store',
+    'Set-Cookie': `testGuest=${guest}; Path=/api; HttpOnly; SameSite=Lax`,
+  }).end(JSON.stringify([{ id: guest, name: 'Основной', type: 'debit', currency: 'RUB', balance: 100, is_primary: true }]))
+}
+
 async function serve(root: string) {
   const server = createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname)
+      if (pathname === '/api/accounts' && req.method === 'GET')
+        return serveGuest(req, res)
       const relative = pathname.endsWith('/') ? `${pathname}index.html` : pathname
       let file = resolve(root, `.${relative}`)
       if (!file.startsWith(root + sep)) {
@@ -63,6 +75,8 @@ export default async function setup(project: TestProject) {
   }
 
   const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'production' }
+  // All browser checks use a same-origin mocked API, never the production wallet.
+  env.WALLET_API_URL = 'https://wallet.example/api'
   delete env.VITEST
   execFileSync('bun', ['run', 'generate'], { stdio: 'inherit', env })
   const root = resolve(env.VERCEL === '1' ? '.vercel/output/static' : '.output/public')

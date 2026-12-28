@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { cents, put } from '~/components/00.shared/lib'
-import { HButton, HCard, HDialog, HIcon, HInput, HProgress, HSelect } from '~/ui'
 import { useBudget } from '../model'
 
 const { start, income, id, budget, reserve, select, months, confirming, remove, open, submit, error, book, money } = useBudget()

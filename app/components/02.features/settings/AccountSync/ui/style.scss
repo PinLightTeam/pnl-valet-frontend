@@ -1,0 +1,39 @@
+.account-sync {
+  &__header,
+  &__row,
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &__row {
+    border-top: 1px solid var(--hui-border);
+    padding-top: 14px;
+    margin-top: 14px;
+  }
+
+  &__text {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  &__text p,
+  &__note,
+  &__error {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--hui-muted);
+    overflow-wrap: anywhere;
+  }
+
+  &__note {
+    margin-top: 14px;
+  }
+
+  &__error {
+    color: var(--hui-danger);
+  }
+}

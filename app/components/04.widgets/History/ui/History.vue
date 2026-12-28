@@ -4,8 +4,6 @@ import { accountName, title } from '~/components/00.shared/composables'
 import { money, types } from '~/components/00.shared/lib'
 import OperationEditor from '~/components/02.features/ledger/OperationEditor'
 
-import { HIcon } from '~/ui'
-
 defineProps<{ rows: Operation[], compact?: boolean, maskAmounts?: boolean, onEdit?: (row: Operation) => void }>()
 const icons = { expense: 'bag', income: 'income', transfer: 'arrow-right', refund: 'reply' }
 const editor = ref<InstanceType<typeof OperationEditor>>()

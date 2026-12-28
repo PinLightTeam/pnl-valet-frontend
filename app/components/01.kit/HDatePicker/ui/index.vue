@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Limits } from '../model'
-import HIcon from '../../HIcon'
 import {
   clamp,
   display,
