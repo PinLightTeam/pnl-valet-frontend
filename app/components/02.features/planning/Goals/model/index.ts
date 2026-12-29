@@ -11,14 +11,28 @@ import {
   funded,
   money,
 } from '~/components/00.shared/lib'
-import { active, book, error } from '~/components/00.shared/stores'
+import { active, book } from '~/components/00.shared/stores'
 
 export function useGoals() {
   const savings = computed(() =>
     active.value.filter(a => a.kind === 'savings' && a.opening !== null))
-  const { start, open, submit } = useEditor()
+  const {
+    start,
+    open,
+    submit,
+    error,
+    dirty,
+  } = useEditor()
   const draft = ref<Goal>()
   const amount = ref('')
+  const canCommit = computed(() => {
+    try {
+      return cents(amount.value) > 0
+    }
+    catch {
+      return false
+    }
+  })
   function edit(g?: Goal) {
     draft.value = g ?? {
       id: crypto.randomUUID(),
@@ -29,9 +43,12 @@ export function useGoals() {
       entries: [],
     }
     amount.value = ''
-    start()
+    start(() => [draft.value, amount.value])
   }
   function commit(sign: number) {
+    if (!canCommit.value)
+      return
+
     submit((s) => {
       const g = draft.value!
       const value = cents(amount.value)
@@ -56,11 +73,13 @@ export function useGoals() {
     savings,
     draft,
     amount,
+    canCommit,
     edit,
     commit,
     open,
     submit,
     error,
+    dirty,
     book,
     choices,
     money,

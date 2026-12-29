@@ -1,7 +1,7 @@
 import type { Ledger } from '../lib'
+import { computed, ref, shallowRef } from 'vue'
 import {
   book,
-  error,
   save,
   sorted,
 } from '../stores'
@@ -23,18 +23,36 @@ export function accountName(id: string) {
 }
 export function useEditor() {
   const open = ref(false)
+  const error = ref('')
+  const reader = shallowRef<() => unknown>()
+  const baseline = ref('')
+  const dirty = computed(() => open.value && !!reader.value && JSON.stringify(reader.value()) !== baseline.value)
   let revision = 0
-  function start() {
+  function start(read?: () => unknown) {
+    reader.value = read
+    baseline.value = JSON.stringify(read?.()) ?? ''
     revision = book.value.revision
     error.value = ''
     open.value = true
   }
   async function submit(change: (s: Ledger) => void) {
-    if (await save(change, revision))
+    if (await save(
+      change,
+      revision,
+      false,
+      error,
+    )) {
       open.value = false
+    }
   }
 
-  return { open, start, submit }
+  return {
+    open,
+    start,
+    submit,
+    error,
+    dirty,
+  }
 }
 export function usePeriod() {
   const account = ref('')

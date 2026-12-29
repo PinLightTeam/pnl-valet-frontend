@@ -22,12 +22,20 @@ export const pwaConfig = {
   },
   generateSW: {
     globPatterns: ['**/*.{html,js,css,woff2,svg,png}', 'manifest.json'],
-    globIgnores: ['200.html', '404.html'],
+    globIgnores: ['200.html', '404.html', 'ocr/**'],
     cleanupOutdatedCaches: true,
     clientsClaim: true,
     skipWaiting: false,
     navigateFallback: '/',
     navigateFallbackDenylist: [/^\/api\//],
+    runtimeCaching: [{
+      urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/ocr/v7/'),
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'pnl-valet-ocr-v7',
+        cacheableResponse: { statuses: [200] },
+      },
+    }],
   },
   devOptions: {
     enabled: false,

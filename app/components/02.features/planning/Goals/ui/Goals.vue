@@ -55,8 +55,12 @@ function edit(goal?: Parameters<typeof model.edit>[0]) {
         class="line row"
         @click="edit(g)"
       >
-        <span>{{ g.name
-        }}<small>{{ accountName(g.account) }} · до {{ g.deadline }}</small></span><b><h-money :value="funded(g)" /> / {{ money(g.target) }} ›</b>
+        <span>
+          {{ g.name
+          }}
+          <small>{{ accountName(g.account) }} · до {{ g.deadline }}</small>
+        </span>
+        <b><h-money :value="funded(g)" /> / {{ money(g.target) }} ›</b>
       </button>
       <h-progress
         :label="g.name"

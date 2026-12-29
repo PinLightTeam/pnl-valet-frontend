@@ -21,9 +21,9 @@ const {
 </script>
 
 <template>
-  <form
+  <h-form
     v-if="draft"
-    class="stack"
+    :error="error"
     @submit.prevent="commit"
   >
     <h-input
@@ -46,6 +46,7 @@ const {
     />
     <h-input
       v-model="opening"
+      :variant="draft.kind === 'credit' ? 'default' : 'amount'"
       format="decimal"
       :allow-negative="draft.kind !== 'credit'"
       :label="
@@ -59,56 +60,52 @@ const {
       :max="today()"
       label="Начало учёта (включительно)"
     />
-    <p
-      v-if="error"
-      role="alert"
-    >
-      {{ error }}
-    </p>
-    <h-button
-      type="submit"
-      :loading="busy"
-    >
-      Сохранить
-    </h-button>
-    <div
-      v-if="editing"
-      class="line"
-    >
+    <template #actions>
       <h-button
-        variant="secondary"
-        @click="
-          submit((s) =>
-            put(s.accounts, { ...draft!, archived: !draft!.archived }),
-          )
-        "
+        type="submit"
+        :loading="busy"
       >
-        {{ draft.archived ? 'Вернуть' : 'В архив' }}
+        Сохранить
       </h-button>
-      <h-button
-        variant="danger"
-        @click="confirming = true"
+      <div
+        v-if="editing"
+        class="line"
       >
-        Удалить
-      </h-button>
-    </div>
-    <div
-      v-if="confirming"
-      class="stack"
-    >
-      <p>Удалить счёт? Счета с историей можно убрать в архив.</p>
-      <h-button
-        variant="danger"
-        @click="remove"
+        <h-button
+          variant="secondary"
+          @click="
+            submit((s) =>
+              put(s.accounts, { ...draft!, archived: !draft!.archived }),
+            )
+          "
+        >
+          {{ draft.archived ? 'Вернуть' : 'В архив' }}
+        </h-button>
+        <h-button
+          variant="danger"
+          @click="confirming = true"
+        >
+          Удалить
+        </h-button>
+      </div>
+      <div
+        v-if="confirming"
+        class="stack"
       >
-        Подтвердить удаление
-      </h-button>
-      <h-button
-        variant="ghost"
-        @click="confirming = false"
-      >
-        Отмена
-      </h-button>
-    </div>
-  </form>
+        <p>Удалить счёт? Счета с историей можно убрать в архив.</p>
+        <h-button
+          variant="danger"
+          @click="remove"
+        >
+          Подтвердить удаление
+        </h-button>
+        <h-button
+          variant="ghost"
+          @click="confirming = false"
+        >
+          Отмена
+        </h-button>
+      </div>
+    </template>
+  </h-form>
 </template>

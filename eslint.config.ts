@@ -140,6 +140,9 @@ export default antfu({
       },
     ],
 
+    /** Содержимое и закрывающий тег многострочного элемента идут отдельными строками. */
+    'vue/multiline-html-element-content-newline': ['error', { ignoreWhenEmpty: true, ignores: ['pre', 'textarea'] }],
+
     'vue/attributes-order': [
       'error',
       {

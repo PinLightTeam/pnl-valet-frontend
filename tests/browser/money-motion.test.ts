@@ -25,6 +25,7 @@ it.each(browsers)('$name: money animation, amount updates, and privacy', async (
     const card = page.locator('.home-cards strong')
     assert.equal(await card.evaluate(el => getComputedStyle(el).fontSize), await card.locator('.hui-money').evaluate(el => getComputedStyle(el).fontSize))
     await page.getByRole('button', { name: '+ Операция', exact: true }).click()
+    await modal.getByRole('button', { name: 'Вручную', exact: true }).click()
     await modal.getByLabel('Сумма').fill('100')
     await modal.locator('.category-picker > button').click()
     const picker = page.locator('.category-menu:popover-open')

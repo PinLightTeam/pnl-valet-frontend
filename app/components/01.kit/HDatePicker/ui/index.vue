@@ -202,10 +202,15 @@ onBeforeUnmount(() => close())
       <span
         :id="`${id}-value`"
         :class="{ 'is-empty': !model }"
-      >{{ display(model) || 'ДД.ММ.ГГГГ' }}<span
-        v-if="required"
-        class="hui-date__hidden"
-      > Обязательное поле</span></span>
+      >
+        {{ display(model) || 'ДД.ММ.ГГГГ' }}
+        <span
+          v-if="required"
+          class="hui-date__hidden"
+        >
+          Обязательное поле
+        </span>
+      </span>
       <h-icon
         name="calendar"
         :size="18"
@@ -225,7 +230,9 @@ onBeforeUnmount(() => close())
       v-if="invalid"
       role="alert"
       data-error="true"
-    >Выберите допустимую дату</small>
+    >
+      Выберите допустимую дату
+    </small>
     <div
       v-if="open"
       :id="`${id}-panel`"

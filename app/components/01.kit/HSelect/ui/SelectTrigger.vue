@@ -42,7 +42,9 @@ defineExpose({ element })
     <span
       class="hui-select__value"
       :class="{ 'is-placeholder': selectedLabel === undefined }"
-    >{{ selectedLabel ?? placeholder }}</span>
+    >
+      {{ selectedLabel ?? placeholder }}
+    </span>
     <h-icon
       class="hui-select__chevron"
       name="chevron-down"

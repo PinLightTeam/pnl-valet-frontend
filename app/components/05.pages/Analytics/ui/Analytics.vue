@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { title, usePeriod } from '~/components/00.shared/composables'
-import { spent } from '~/components/00.shared/lib'
+import { periodReport, spent } from '~/components/00.shared/lib'
 import { book } from '~/components/00.shared/stores'
 import Period from '~/components/02.features/ledger/Period'
 import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
 import History from '~/components/04.widgets/History'
 
 const { account, from, until, rows } = usePeriod()
+const uncategorized = '__uncategorized__'
 const parent = ref('')
 const selected = ref('')
 const hidden = ref<string[]>([])
@@ -19,31 +20,47 @@ const palette = [
   '#d8d78a',
 ]
 function root(id: string) {
-  return book.value.categories.find(c => c.id === id)?.parent || id
+  return book.value.categories.find(c => c.id === id)?.parent || id || uncategorized
 }
 const expenses = computed(() =>
   rows.value.filter(o => spent(o) && (!parent.value || root(o.category) === parent.value)))
+const details = computed(() => expenses.value.filter(o => !selected.value || (o.category || uncategorized) === selected.value))
+const report = computed(() => periodReport(details.value))
+const unresolved = computed(() => rows.value.filter(o => o.type === 'unresolved').reduce((total, o) => ({
+  count: total.count + 1,
+  plus: total.plus + Math.max(0, o.bank?.signed ?? 0),
+  minus: total.minus + Math.max(0, -(o.bank?.signed ?? 0)),
+}), { count: 0, plus: 0, minus: 0 }))
 const groups = computed(() => {
-  const sums = new Map<string, number>()
+  const grouped = new Map<string, typeof expenses.value>()
 
   for (const o of expenses.value) {
-    const id = parent.value ? o.category : root(o.category)
-    sums.set(id, (sums.get(id) ?? 0) + spent(o))
+    const id = parent.value ? o.category || uncategorized : root(o.category)
+    const group = grouped.get(id) ?? []
+    group.push(o)
+    grouped.set(id, group)
   }
 
-  return Array.from(sums, ([id, value], i) => ({
+  return Array.from(grouped, ([id, group], i) => ({
     id,
-    value,
-    label: id === parent.value ? 'Без подкатегории' : title(id),
+    value: periodReport(group).gross,
+    label: id === uncategorized ? 'Без категории' : id === parent.value ? 'Без подкатегории' : title(id),
     color: palette[i % palette.length]!,
   }))
 })
 const visible = computed(() =>
   groups.value.filter(g => g.value > 0 && !hidden.value.includes(g.id)))
 function drill(id: string) {
-  if (!parent.value)
+  if (id === uncategorized) {
+    parent.value = uncategorized
+    selected.value = uncategorized
+  }
+  else if (!parent.value) {
     parent.value = id
-  else selected.value = id
+  }
+  else {
+    selected.value = id
+  }
 }
 watch([account, from, until], () => {
   parent.value = ''
@@ -73,22 +90,30 @@ watch(parent, () => {
     >
       <div class="line">
         <h2>
-          {{
-            selected ? title(selected) : parent ? title(parent) : 'Чистые расходы'
-          }}
-          <span class="chart-total"><h-money :value="expenses.filter(o => !selected || o.category === selected).reduce((n, o) => n + spent(o), 0)" /></span>
+          {{ selected === uncategorized || parent === uncategorized ? 'Без категории' : selected ? title(selected) : parent ? title(parent) : 'Чистые расходы' }}
+          <span class="chart-total">
+            <h-money :value="report.expenses" />
+          </span>
         </h2>
         <h-button
           v-if="parent"
           variant="secondary"
-          @click="selected ? (selected = '') : (parent = '')"
+          @click="selected === uncategorized ? (selected = parent = '') : selected ? (selected = '') : (parent = '')"
         >
           Назад
         </h-button>
       </div>
+      <small>
+        Валовые расходы <h-money :value="report.gross" />
+        · Возвраты <h-money :value="report.refunds" />
+        · Компенсации <h-money :value="report.compensations" />
+      </small>
+      <small v-if="unresolved.count">
+        Не разобрано: {{ unresolved.count }} · зачисления <h-money :value="unresolved.plus" /> · списания <h-money :value="unresolved.minus" />. Не входят в доходы и расходы.
+      </small>
       <history
         v-if="selected"
-        :rows="expenses.filter((o) => o.category === selected)"
+        :rows="details"
       />
       <div
         v-else-if="groups.length"
@@ -100,7 +125,10 @@ watch(parent, () => {
           label="Расходы"
           @select="drill"
         >
-          <small>На кольце</small><b class="amount"><h-money :value="visible.reduce((n, g) => n + g.value, 0)" /></b>
+          <small>На кольце</small>
+          <b class="amount">
+            <h-money :value="visible.reduce((n, g) => n + g.value, 0)" />
+          </b>
         </h-donut-chart>
         <div>
           <div
@@ -113,7 +141,8 @@ watch(parent, () => {
               variant="ghost"
               @click="drill(g.id)"
             >
-              <span :style="{ color: g.color }">●</span>{{ g.label }}<h-icon
+              <span :style="{ color: g.color }">●</span>{{ g.label }}
+              <h-icon
                 name="chevron-right"
                 :size="14"
               />
@@ -136,8 +165,9 @@ watch(parent, () => {
               </h-button>
             </div>
           </div>
-          <small>На кольце только положительные суммы. Нажмите категорию для
-            детализации.</small>
+          <small>
+            На кольце валовые расходы видимых категорий. Нажмите категорию для детализации.
+          </small>
         </div>
       </div>
       <p

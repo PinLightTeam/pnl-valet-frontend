@@ -1,7 +1,7 @@
 import type { DialogOptions } from '../stores/dialog'
 import { useDialogStore } from '../stores/dialog'
 
-interface Model { open: Ref<boolean> }
+interface Model { open: Ref<boolean>, dirty?: Ref<boolean> }
 
 export function openModelDialog<M extends Model>(
   component: Component,
@@ -16,6 +16,7 @@ export function openModelDialog<M extends Model>(
     { model, ...props },
     {
       ...options,
+      dirty: options.dirty ?? model.dirty ?? false,
       onClose() {
         stop?.()
         model.open.value = false

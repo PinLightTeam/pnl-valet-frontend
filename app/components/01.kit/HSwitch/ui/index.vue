@@ -15,7 +15,8 @@ const model = defineModel<boolean>({ required: true })
     <span
       class="hui-toggle-track"
       aria-hidden="true"
-    /><span>{{ label }}</span>
+    />
+    <span>{{ label }}</span>
   </button>
 </template>
 

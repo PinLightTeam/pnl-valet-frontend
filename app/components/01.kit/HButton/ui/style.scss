@@ -33,11 +33,13 @@
   background: color-mix(in srgb, var(--hui-danger) 13%, var(--hui-panel));
   color: var(--hui-danger);
 }
-.hui-button:not(:disabled):hover {
+.hui-button[data-variant='primary']:not(:disabled):hover,
+.hui-button[data-variant='danger']:not(:disabled):hover {
   filter: brightness(1.1);
 }
-.hui-button[data-variant='ghost']:hover {
-  background: var(--hui-surface);
+.hui-button[data-variant='ghost']:not(:disabled):hover,
+.hui-button[data-variant='secondary']:not(:disabled):hover {
+  background: var(--hui-hover);
   color: var(--hui-text);
 }
 .hui-button:not(:disabled):active {

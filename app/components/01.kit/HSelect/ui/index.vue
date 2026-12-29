@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import type { SelectOption } from '../model/types'
+import { optionLabel } from '../model/selection'
 import SelectMenu from './SelectMenu.vue'
 import SelectTrigger from './SelectTrigger.vue'
 
 defineOptions({ inheritAttrs: false })
-const props = withDefaults(defineProps<{ label: string, options: SelectOption[], disabled?: boolean, placeholder?: string }>(), { placeholder: 'Выбрать' })
+const props = withDefaults(defineProps<{ label: string, options: SelectOption[], disabled?: boolean, placeholder?: string, multiple?: boolean, searchable?: boolean }>(), { placeholder: 'Выбрать' })
 const model = defineModel<string>({ required: true })
+const selectedValues = defineModel<string[]>('selectedValues', { default: () => [] })
+const query = ref('')
+const visibleOptions = computed(() => props.options.filter(option => option.label.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())))
 const id = useId()
 const listId = `${id}-list`
 const root = ref<HTMLElement>()
@@ -17,14 +21,14 @@ const open = ref(false)
 const active = ref(-1)
 const floating = ref(false)
 const above = ref(false)
-const selected = computed(() => props.options.find(option => option.value === model.value))
+const selectedLabel = computed(() => optionLabel(props.options, props.multiple ? selectedValues.value : [model.value]))
 const activeId = computed(() => open.value && active.value >= 0 ? `${listId}-${active.value}` : undefined)
 let typeahead = ''
 let typingTimer: ReturnType<typeof setTimeout> | undefined
 
 function lastEnabled() {
-  for (let i = props.options.length - 1; i >= 0; i--) {
-    if (!props.options[i]?.disabled)
+  for (let i = visibleOptions.value.length - 1; i >= 0; i--) {
+    if (!visibleOptions.value[i]?.disabled)
       return i
   }
 
@@ -32,12 +36,12 @@ function lastEnabled() {
 }
 
 function initialIndex(last = false) {
-  const current = props.options.findIndex(option => option.value === model.value && !option.disabled)
+  const current = visibleOptions.value.findIndex(option => (props.multiple ? selectedValues.value.includes(option.value) : option.value === model.value) && !option.disabled)
 
   if (current >= 0)
     return current
 
-  return last ? lastEnabled() : props.options.findIndex(option => !option.disabled)
+  return last ? lastEnabled() : visibleOptions.value.findIndex(option => !option.disabled)
 }
 
 function position() {
@@ -126,6 +130,7 @@ function close() {
   )
   clearTimeout(typingTimer)
   typeahead = ''
+  query.value = ''
 }
 
 async function show(last = false) {
@@ -167,10 +172,18 @@ async function show(last = false) {
 }
 
 function choose(index: number) {
-  const option = props.options[index]
+  const option = visibleOptions.value[index]
 
   if (!option || option.disabled)
     return
+
+  if (props.multiple) {
+    selectedValues.value = selectedValues.value.includes(option.value)
+      ? selectedValues.value.filter(value => value !== option.value)
+      : [...selectedValues.value, option.value]
+
+    return
+  }
 
   model.value = option.value
   close()
@@ -178,7 +191,7 @@ function choose(index: number) {
 }
 
 function move(direction: number) {
-  const count = props.options.length
+  const count = visibleOptions.value.length
 
   if (!count)
     return
@@ -186,7 +199,7 @@ function move(direction: number) {
   for (let step = 1; step <= count; step++) {
     const index = (active.value + direction * step + count * 2) % count
 
-    if (!props.options[index]?.disabled) {
+    if (!visibleOptions.value[index]?.disabled) {
       active.value = index
       scrollActive()
 
@@ -201,7 +214,7 @@ function search(key: string) {
   typingTimer = setTimeout(() => {
     typeahead = ''
   }, 600)
-  const index = props.options.findIndex(option => !option.disabled && option.label.toLocaleLowerCase().startsWith(typeahead))
+  const index = visibleOptions.value.findIndex(option => !option.disabled && option.label.toLocaleLowerCase().startsWith(typeahead))
 
   if (index >= 0) {
     active.value = index
@@ -224,7 +237,7 @@ function seek(index: number) {
 const keyActions: Record<string, () => void> = {
   'ArrowDown': () => move(1),
   'ArrowUp': () => move(-1),
-  'Home': () => seek(props.options.findIndex(option => !option.disabled)),
+  'Home': () => seek(visibleOptions.value.findIndex(option => !option.disabled)),
   'End': () => seek(lastEnabled()),
   'Enter': () => choose(active.value),
   ' ': () => choose(active.value),
@@ -255,6 +268,24 @@ function onKeydown(event: KeyboardEvent) {
     search(event.key)
   }
 }
+function onFocusOut(event: FocusEvent) {
+  if (event.relatedTarget instanceof Node && root.value?.contains(event.relatedTarget))
+    return
+
+  close()
+}
+
+function onSearchKeydown(event: KeyboardEvent) {
+  if (['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key))
+    onKeydown(event)
+}
+
+watch(query, async () => {
+  active.value = initialIndex()
+  await nextTick()
+  position()
+})
+
 function onClosedKeydown(event: KeyboardEvent) {
   if (!open.value && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
     event.preventDefault()
@@ -276,10 +307,13 @@ onBeforeUnmount(close)
     <label
       :id="`${id}-label`"
       :for="id"
-    >{{ label }}</label>
+    >
+      {{ label }}
+    </label>
     <div
       ref="root"
       class="hui-select-wrap"
+      @focusout="onFocusOut"
     >
       <select-trigger
         v-bind="$attrs"
@@ -289,23 +323,28 @@ onBeforeUnmount(close)
         :list-id="listId"
         :open="open"
         :active-id="activeId"
-        :selected-label="selected?.label"
+        :selected-label="selectedLabel"
         :placeholder="placeholder"
         :disabled="!!disabled"
         @click="toggle"
         @keydown="onClosedKeydown"
-        @blur="close"
       />
       <select-menu
         v-if="open"
         :id="listId"
         ref="popupView"
         :label-id="`${id}-label`"
-        :options="options"
+        :options="visibleOptions"
         :selected-value="model"
+        :selected-values="selectedValues"
+        :multiple="!!multiple"
+        :searchable="!!searchable"
+        :query="query"
         :active="active"
         :floating="floating"
         :above="above"
+        @update:query="query = $event"
+        @search-keydown="onSearchKeydown"
         @activate="active = $event"
         @choose="choose"
       />

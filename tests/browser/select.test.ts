@@ -46,6 +46,7 @@ it.each(browsers)('$name: select pointer and keyboard navigation', async ({ engi
     await trigger.click()
     await option('Системная').click()
     await menu.waitFor({ state: 'hidden' })
+    await trigger.getByText('Системная', { exact: true }).waitFor()
     assert.match(await trigger.textContent() ?? '', /Системная/)
     await trigger.click()
     await trigger.press('Tab')

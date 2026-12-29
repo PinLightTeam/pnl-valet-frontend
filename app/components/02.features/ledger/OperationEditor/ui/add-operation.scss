@@ -1,0 +1,13 @@
+// Match the prototype: content switches immediately while HModalWrapper animates its height.
+.add-operation {
+  min-width: 0;
+  gap: 10px;
+
+  &__back {
+    justify-self: start;
+    padding-inline: 8px;
+    margin-inline-start: -8px;
+    margin-top: -8px;
+    color: var(--hui-muted);
+  }
+}

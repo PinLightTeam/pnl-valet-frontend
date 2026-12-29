@@ -8,10 +8,16 @@ import {
   put,
   today,
 } from '~/components/00.shared/lib'
-import { busy, error } from '~/components/00.shared/stores'
+import { busy } from '~/components/00.shared/stores'
 
 export function useAccountEditor() {
-  const { open, start, submit } = useEditor()
+  const {
+    open,
+    start,
+    submit,
+    error,
+    dirty,
+  } = useEditor()
   const draft = ref<Account>()
   const opening = ref('')
   const limit = ref('')
@@ -37,7 +43,7 @@ export function useAccountEditor() {
 
     limit.value = decimal(a?.limit ?? null)
     confirming.value = false
-    start()
+    start(() => [draft.value, opening.value, limit.value])
   }
 
   function commit() {
@@ -74,5 +80,6 @@ export function useAccountEditor() {
     today,
     busy,
     error,
+    dirty,
   }
 }

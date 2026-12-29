@@ -1,0 +1,319 @@
+@use '~/assets/scss/mixins' as mixins;
+
+@use './upload';
+
+.photo-import {
+  min-width: 0;
+  progress {
+    width: 100%;
+    height: 8px;
+    accent-color: var(--hui-accent);
+  }
+  &__body,
+  &__totals,
+  &__balance,
+  &__balance-line,
+  &__summary,
+  &__mapping-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    min-width: 0;
+    align-content: start;
+  }
+
+  &--review &__body {
+    max-height: max(220px, calc(100dvh - 245px - var(--hui-safe-top) - var(--hui-safe-bottom)));
+    overflow: auto;
+    padding: 3px;
+    gap: 14px;
+  }
+
+  &--review > .hui-form__actions {
+    background: var(--hui-panel);
+  }
+
+  &__body > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__settings > summary,
+  &__options > button,
+  .photo-upload__previews > :where(button) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    font: inherit;
+    font-size: 13px;
+    color: var(--hui-text);
+    background: var(--hui-surface);
+    padding: 10px;
+    border: 0;
+    border-radius: var(--hui-radius-sm);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:hover,
+    &[aria-expanded='true'] {
+      color: var(--hui-accent);
+      background: color-mix(in srgb, var(--hui-accent) 9%, var(--hui-panel));
+    }
+  }
+
+  [aria-expanded='true'] > svg:last-child,
+  details[open] > summary > svg {
+    transform: rotate(180deg);
+  }
+
+  &--review &__settings > .stack {
+    padding: 12px 2px;
+    > .hui-select,
+    .hui-file-input {
+      max-width: min(360px, 100%);
+    }
+  }
+
+  &__settings[open] > summary,
+  &__options > button {
+    margin-bottom: 10px;
+  }
+
+  &__summary {
+    justify-items: start;
+    gap: 6px;
+    padding-bottom: 10px;
+  }
+
+  &__totals,
+  &__balance {
+    border-top: 1px solid var(--hui-border);
+    padding-top: 12px;
+    font-size: 14px;
+  }
+  &__balance-line {
+    gap: 4px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  &__current span {
+    font-weight: 650;
+  }
+  &__confirm {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    cursor: pointer;
+    font-size: 13px;
+    input {
+      accent-color: var(--hui-accent);
+    }
+  }
+
+  @media (min-width: 930px) {
+    &--review &__body {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      column-gap: 24px;
+      align-items: start;
+    }
+    &__operations {
+      grid-column: 1;
+      max-height: max(220px, calc(100dvh - 310px));
+      overflow: auto;
+      padding-inline: 3px;
+    }
+    &__sidebar {
+      display: grid;
+      gap: 16px;
+      grid-column: 2;
+      grid-template-columns: minmax(0, 1fr);
+      border-left: 1px solid var(--hui-border);
+      padding-left: 18px;
+    }
+    &__options > button {
+      display: none;
+    }
+    &--review > .hui-form__actions {
+      width: 320px;
+      justify-self: end;
+    }
+  }
+  @media (max-width: 929px) {
+    &__sidebar {
+      display: contents;
+    }
+    &__operations {
+      order: 1;
+    }
+    &__totals {
+      order: 2;
+    }
+    &__options,
+    &__totals {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    &__options > .is-collapsed {
+      display: none;
+    }
+    &__options > button[aria-expanded='false'] {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.photo-row {
+  border-top: 1px solid var(--hui-border);
+  min-width: 0;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-inline: 10px;
+    min-width: 0;
+
+    > input {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--hui-accent);
+      cursor: pointer;
+    }
+  }
+
+  &__summary {
+    @include mixins.control;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content) 16px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    color: var(--hui-text);
+    cursor: pointer;
+    padding: 12px 2px;
+
+    &:hover {
+      color: var(--hui-accent);
+    }
+  }
+
+  &__description {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+
+    > * {
+      overflow-wrap: anywhere;
+    }
+
+    small {
+      color: var(--hui-muted);
+      font-size: 12px;
+    }
+  }
+
+  &__amount {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+
+    &.is-income {
+      color: var(--hui-success);
+    }
+  }
+
+  &__chevron {
+    color: var(--hui-muted);
+    transition: transform var(--hui-duration) var(--hui-ease);
+  }
+
+  &.is-expanded {
+    border-color: var(--hui-accent);
+    .photo-row__chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  &.has-issue {
+    border-color: color-mix(in srgb, var(--hui-danger) 30%, var(--hui-border));
+  }
+
+  &__editor {
+    .hui-segment-controls button {
+      white-space: normal;
+      padding-inline: 6px;
+      font-size: 12px;
+    }
+
+    min-width: 0;
+    border-top: 1px solid var(--hui-border);
+    padding: 12px;
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  &__issue {
+    color: var(--hui-danger);
+    overflow-wrap: anywhere;
+  }
+
+  &__warning {
+    display: block;
+    padding: 0 12px 8px 36px;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 800px) {
+  .photo-row__summary {
+    grid-template-columns: minmax(0, 1fr) 125px 16px;
+  }
+
+  .photo-row__description {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 14px;
+
+    > strong {
+      grid-row: span 2;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .photo-row__summary {
+    gap: 6px;
+    padding-block: 10px;
+  }
+  .photo-row__amount {
+    font-size: 12px;
+  }
+  .photo-row__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-row__chevron {
+    transition: none;
+  }
+}

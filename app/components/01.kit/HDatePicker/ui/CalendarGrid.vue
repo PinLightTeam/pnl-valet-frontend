@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import type { Limits } from '../model'
-import { display, iso, keyboardStep, lengthOfMonth, months, parts, valid, weekday, weekdays } from '../model'
+import {
+  display,
+  iso,
+  keyboardStep,
+  lengthOfMonth,
+  months,
+  parts,
+  valid,
+  weekday,
+  weekdays,
+} from '../model'
 
 const props = defineProps<{
   cursor: string
@@ -83,7 +93,9 @@ function navigate(event: KeyboardEvent) {
     <span
       v-for="name in weekdays"
       :key="name"
-    >{{ name }}</span>
+    >
+      {{ name }}
+    </span>
     <button
       v-for="(date, index) in days"
       :key="date"

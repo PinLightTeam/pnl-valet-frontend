@@ -8,6 +8,7 @@
   margin: auto;
   inset: var(--hui-safe-top) var(--hui-safe-right) var(--hui-safe-bottom) var(--hui-safe-left);
   width: min(var(--modal-width, 440px), calc(100vw - 32px - var(--hui-safe-left) - var(--hui-safe-right)));
+  transition: width var(--hui-layout-duration, 260ms) var(--hui-ease);
   max-height: calc(100dvh - 32px - var(--hui-safe-top) - var(--hui-safe-bottom));
   overflow: auto;
   box-shadow: var(--hui-shadow);
@@ -71,18 +72,13 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hui-dialog {
+    transition: none;
+  }
   .hui-dialog[open],
   .hui-dialog[open]::backdrop,
   .hui-dialog[open].is-closing,
   .hui-dialog[open].is-closing::backdrop {
     animation: none;
-  }
-}
-
-.hui-dialog form.stack {
-  gap: 14px;
-
-  > .hui-button {
-    width: 100%;
   }
 }

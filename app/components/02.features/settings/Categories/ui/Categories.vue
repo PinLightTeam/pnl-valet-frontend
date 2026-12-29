@@ -82,7 +82,8 @@ function edit(...args: Parameters<typeof model.edit>) {
               :name="icon"
               :size="18"
             />
-            <span>{{ root.name }}
+            <span>
+              {{ root.name }}
               <small v-if="root.archived">Архив</small>
               <small v-if="search">
                 {{ root.type === 'income' ? 'Доход' : 'Расход' }}
@@ -117,7 +118,8 @@ function edit(...args: Parameters<typeof model.edit>) {
         </h-button>
         <div class="catalog__bar">
           <h-icon :name="current.icon" />
-          <strong>{{ current.root.name }}
+          <strong>
+            {{ current.root.name }}
             <small v-if="current.root.archived">Архив</small>
           </strong>
           <h-button

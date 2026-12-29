@@ -1,13 +1,16 @@
 import type { Ledger } from '~/components/00.shared/lib'
 import { today, validate } from '~/components/00.shared/lib'
-import { book, busy, error, save } from '~/components/00.shared/stores'
+import { book, busy, save } from '~/components/00.shared/stores'
 
 export function useBackup() {
   const copy = shallowRef<Ledger>()
   const open = ref(false)
+  const dirty = computed(() => open.value && !!copy.value)
   const fileName = ref('')
   const previewError = ref('')
+  const error = ref('')
   let revision = 0
+  let sequence = 0
   function download() {
     const a = document.createElement('a')
     a.download = `valet-${today()}.json`
@@ -22,6 +25,7 @@ export function useBackup() {
     if (!file)
       return
 
+    const token = ++sequence
     input.value = ''
     fileName.value = file.name
     previewError.value = ''
@@ -29,11 +33,19 @@ export function useBackup() {
     revision = book.value.revision
 
     try {
-      copy.value = validate(JSON.parse(await file.text()))
+      const data = await file.text()
+
+      if (token !== sequence)
+        return false
+
+      copy.value = validate(JSON.parse(data))
       open.value = true
+
+      return true
     }
     catch {
-      previewError.value = 'Копия повреждена или несовместима. Данные не изменены.'
+      if (token === sequence)
+        previewError.value = 'Копия повреждена или несовместима. Данные не изменены.'
     }
   }
   async function restore() {
@@ -47,6 +59,7 @@ export function useBackup() {
       ),
       revision,
       true,
+      error,
     )) {
       open.value = false
     }
@@ -57,6 +70,7 @@ export function useBackup() {
     previewError,
     copy,
     open,
+    dirty,
     download,
     preview,
     restore,

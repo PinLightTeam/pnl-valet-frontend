@@ -1,0 +1,9 @@
+@use '~/assets/scss/mixins' as mixins;
+
+.hui-file-input {
+  @include mixins.field;
+
+  > small {
+    overflow-wrap: anywhere;
+  }
+}

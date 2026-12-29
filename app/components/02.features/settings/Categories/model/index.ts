@@ -3,12 +3,18 @@ import { choices, useEditor } from '~/components/00.shared/composables'
 import { options, put } from '~/components/00.shared/lib'
 import { categoryIcons } from '~/components/00.shared/lib/catalog'
 import { removalPlan, removeCategory } from '~/components/00.shared/lib/categoryRemoval'
-import { book, error } from '~/components/00.shared/stores'
+import { book } from '~/components/00.shared/stores'
 
 const normalize = (name: string) => name.trim().toLowerCase().replaceAll('ё', 'е')
 
 export function useCategories() {
-  const { start, open, submit } = useEditor()
+  const {
+    start,
+    open,
+    submit,
+    error,
+    dirty,
+  } = useEditor()
   const draft = ref<Category>()
   const editing = ref(false)
   const type = ref<Category['type']>('expense')
@@ -55,10 +61,12 @@ export function useCategories() {
     inside.value = true
   }
 
+  const destination = ref('')
   const removal = shallowRef<ReturnType<typeof removalPlan>>()
   let snapshot = book.value
   function confirmRemoval() {
     error.value = ''
+    destination.value = ''
     removal.value = removalPlan(snapshot, draft.value!.id)
   }
 
@@ -77,6 +85,7 @@ export function useCategories() {
   function edit(c?: Category, parent?: Category) {
     snapshot = book.value
     removal.value = undefined
+    destination.value = ''
     editing.value = !!c
     draft.value = c
       ? { ...c }
@@ -87,7 +96,7 @@ export function useCategories() {
           parent: parent?.id ?? '',
           archived: false,
         }
-    start()
+    start(() => [draft.value, destination.value])
   }
 
   async function save(toggleArchive = false) {
@@ -112,6 +121,7 @@ export function useCategories() {
 
   return {
     removal,
+    destination,
     confirmRemoval,
     remove,
     draft,
@@ -121,6 +131,7 @@ export function useCategories() {
     save,
     options,
     error,
+    dirty,
     book,
     choices,
     type,

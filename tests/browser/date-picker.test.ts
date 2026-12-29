@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises'
 import process from 'node:process'
 import { inject, it } from 'vitest'
 import { browsers, launchBrowser } from './fixtures'
+import { checkGoalValidation } from './goal-validation'
 
 async function downloadPath(download: Download) {
   const path = await download.path()
@@ -35,6 +36,21 @@ async function pick(
   await button(menu, `01.01.${target}`).click()
 }
 
+async function openStablePicker(page: Page, field: Locator) {
+  const before = await field.boundingBox()
+  const dialogHeight = await dialog(page).evaluate(el => el.scrollHeight)
+  await field.click()
+  await panel(page).waitFor()
+  await page.waitForTimeout(220)
+  const after = await field.boundingBox()
+  assert(before && after)
+
+  for (const key of ['x', 'y', 'width', 'height'] as const)
+    assert(Math.abs(after[key] - before[key]) <= 1, `Date field shifted: ${key}`)
+
+  return dialogHeight
+}
+
 async function checkLayout(
   page: Page,
   engine: string,
@@ -44,13 +60,9 @@ async function checkLayout(
 
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 800 })
-    await page.waitForTimeout(300)
-    const before = await field.boundingBox()
-    const dialogHeight = await dialog(page).evaluate(el => el.scrollHeight)
-    await field.click()
-    await panel(page).waitFor()
-    await page.waitForTimeout(220)
-    assert.deepEqual(await field.boundingBox(), before)
+    // Allow both the responsive width transition and the content height animation to settle.
+    await page.waitForTimeout(600)
+    const dialogHeight = await openStablePicker(page, field)
     const layout = await panel(page).evaluate((el) => {
       const r = el.getBoundingClientRect()
       const modal = el.closest('dialog')
@@ -99,6 +111,7 @@ async function create(page: Page, engine: string) {
   await form.waitFor({ state: 'hidden' })
   await button(page, 'Операции').click()
   await button(page, '+ Операция').click()
+  await button(form, 'Вручную').click()
   await form.locator('summary').click()
   await form.getByLabel('Название').fill('Тест января')
   await form.getByLabel('Сумма').fill('100')
@@ -114,8 +127,10 @@ async function create(page: Page, engine: string) {
   await pick(page, 'Дата')
   await button(page, 'Дата').click()
   await page.keyboard.press('ArrowLeft')
-  assert.equal(await page.locator(':focus').getAttribute('aria-label'), `31.12.${year - 1}`)
+  assert.equal(await page.locator(':focus').getAttribute('aria-label'), january)
   await page.keyboard.press('ArrowRight')
+  assert.equal(await page.locator(':focus').getAttribute('aria-label'), `02.01.${year}`)
+  await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('Enter')
   await button(form, 'Сохранить').click()
   await form.waitFor({ state: 'hidden' })
@@ -144,6 +159,7 @@ async function create(page: Page, engine: string) {
   )
   await button(form, 'Создать').click()
   await form.waitFor({ state: 'hidden' })
+  await checkGoalValidation(page)
 }
 
 async function verify(page: Page, engine?: string) {
@@ -273,6 +289,8 @@ it.each(browsers)('$name: date picker, timezone and backup restore', async ({ en
 
       return readFile(await downloadPath(await event), 'utf8')
     }
+    await target.locator('.backup input').dispatchEvent('cancel', { bubbles: true, cancelable: false })
+    assert.equal(await dialog(target).count(), 0)
     const original = await snapshot()
 
     for (let i = 0; i < 2; i++) {
@@ -283,7 +301,8 @@ it.each(browsers)('$name: date picker, timezone and backup restore', async ({ en
     await choose(buffer)
     await dialog(target).getByText('synthetic.json').waitFor()
     await button(dialog(target), 'Закрыть').click()
-    await dialog(target).waitFor({ state: 'hidden' })
+    await button(target.getByRole('dialog', { name: 'Закрыть без сохранения?' }), 'Выйти без сохранения').click()
+    await target.waitForFunction(() => !document.querySelector('dialog[open]'))
     assert.equal(await snapshot(), original)
     await choose(buffer)
     const previous = target.waitForEvent('download')

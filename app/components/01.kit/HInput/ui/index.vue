@@ -5,7 +5,7 @@ import { useNumericEditing } from '../model/numeric'
 import { useTypingAnimation } from '../model/typing'
 
 defineOptions({ inheritAttrs: false })
-const props = defineProps<{ label: string, hint?: string, error?: string, type?: 'text' | 'number' | 'search' | 'email', format?: NumericFormat, allowNegative?: boolean }>()
+const props = defineProps<{ label: string, hint?: string, error?: string, type?: 'text' | 'number' | 'search' | 'email', format?: NumericFormat, allowNegative?: boolean, variant?: 'default' | 'amount' }>()
 const model = defineModel<string>({ required: true })
 const id = useId()
 const numericFormat = computed(() => props.format ?? (props.type === 'number' ? 'integer' : undefined))
@@ -81,7 +81,7 @@ function onInput(event: Event) {
         :id="id"
         :value="display"
         class="hui-input"
-        :class="{ 'hui-input--typing': typing }"
+        :class="{ 'hui-input--typing': typing, 'hui-input--amount': variant === 'amount' }"
         :type="numericFormat ? 'text' : (type || 'text')"
         :inputmode="inputMode"
         :aria-invalid="!!error"
@@ -99,17 +99,26 @@ function onInput(event: Event) {
         class="hui-input-typing"
         :style="typing.style"
         aria-hidden="true"
-      ><span class="hui-input-typing__text">{{ typing.before }}<span
-        :key="typing.id"
-        class="hui-input-typing__character"
-        @animationend="finish(typing.id)"
-      >{{ typing.added }}</span>{{ typing.after }}</span></span>
+      >
+        <span class="hui-input-typing__text">
+          <span v-text="typing.before" />
+          <span
+            :key="typing.id"
+            class="hui-input-typing__character"
+            @animationend="finish(typing.id)"
+            v-text="typing.added"
+          />
+          <span v-text="typing.after" />
+        </span>
+      </span>
     </div>
     <small
       v-if="error || hint"
       :id="`${id}-hint`"
       :data-error="!!error"
-    >{{ error || hint }}</small>
+    >
+      {{ error || hint }}
+    </small>
   </div>
 </template>
 

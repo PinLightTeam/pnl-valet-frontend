@@ -52,7 +52,9 @@ function toggleTheme() {
               <h-icon name="wallet" />
             </span>
             <span class="brand-copy">
-              <strong>PnL Valet<span class="brand-dot">.</span></strong>
+              <strong>
+                PnL Valet<span class="brand-dot">.</span>
+              </strong>
               <small>Личные финансы</small>
             </span>
           </span>

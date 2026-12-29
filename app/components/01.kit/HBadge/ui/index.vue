@@ -10,7 +10,9 @@ withDefaults(defineProps<{
   <span
     class="hui-badge"
     :data-tone="tone"
-  ><slot /></span>
+  >
+    <slot />
+  </span>
 </template>
 
 <style lang="scss" src="./style.scss" />

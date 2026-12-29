@@ -1,9 +1,15 @@
 import { useEditor } from '~/components/00.shared/composables'
-import { decimal, money, spent } from '~/components/00.shared/lib'
-import { book, error, sorted } from '~/components/00.shared/stores'
+import { decimal, money, periodReport } from '~/components/00.shared/lib'
+import { book, sorted } from '~/components/00.shared/stores'
 
 export function useBudget() {
-  const { start, open, submit } = useEditor()
+  const {
+    start: startEditor,
+    open,
+    submit,
+    error,
+    dirty,
+  } = useEditor()
   const income = computed(() => sorted.value.filter(o => o.type === 'income'))
   const id = ref('')
   const budget = ref('')
@@ -13,6 +19,9 @@ export function useBudget() {
     const plan = book.value.plans.find(p => p.id === value)
     budget.value = decimal(plan?.budget ?? null)
     reserve.value = decimal(plan?.reserve ?? 0)
+  }
+  function start() {
+    startEditor(() => [id.value, budget.value, reserve.value])
   }
   const months = computed(() => {
     const result = new Map<
@@ -25,7 +34,7 @@ export function useBudget() {
       const row = result.get(key) ?? {
         budget: 0,
         reserve: 0,
-        actual: sorted.value.reduce((sum, o) => sum + (o.date.startsWith(key) ? spent(o) : 0), 0),
+        actual: periodReport(sorted.value.filter(o => o.date.startsWith(key))).expenses,
       }
       row.budget += p.budget
       row.reserve += p.reserve
@@ -54,6 +63,7 @@ export function useBudget() {
     open,
     submit,
     error,
+    dirty,
     book,
     money,
   }

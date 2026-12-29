@@ -1,9 +1,16 @@
 import { useEditor } from '~/components/00.shared/composables'
-import { active, book, describe, error } from '~/components/00.shared/stores'
+import { active, book, describe } from '~/components/00.shared/stores'
 import { fields, prepare } from './parser'
 
 export function useCsv() {
-  const { open, start, submit } = useEditor()
+  const {
+    open,
+    start,
+    submit,
+    error,
+    dirty,
+  } = useEditor()
+  const hasFile = ref(false)
   const lines = shallowRef<string[]>([])
   const hash = ref('')
   const preview = ref<ReturnType<typeof prepare>>()
@@ -29,8 +36,9 @@ export function useCsv() {
     sequence++
     preview.value = undefined
     lines.value = []
+    hasFile.value = false
     map.value.account = account || active.value[0]?.id || ''
-    start()
+    start(() => [map.value, hasFile.value])
   }
   async function read(event: Event) {
     const input = event.target as HTMLInputElement
@@ -40,6 +48,7 @@ export function useCsv() {
       return
 
     const token = ++sequence
+    hasFile.value = true
     lines.value = []
     error.value = ''
 
@@ -60,7 +69,8 @@ export function useCsv() {
         error.value = 'Нет строк после заголовка'
     }
     catch {
-      error.value = 'Не удалось прочитать CSV в UTF-8'
+      if (token === sequence)
+        error.value = 'Не удалось прочитать CSV в UTF-8'
     }
   }
   function inspect() {
@@ -100,5 +110,7 @@ export function useCsv() {
     columns,
     selected,
     commit,
+    error,
+    dirty,
   }
 }

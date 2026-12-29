@@ -19,8 +19,8 @@ const {
 </script>
 
 <template>
-  <form
-    class="stack"
+  <h-form
+    :error="error"
     @submit.prevent="
       submit((s) =>
         put(s.plans, {
@@ -54,39 +54,35 @@ const {
       format="decimal"
       required
     />
-    <p
-      v-if="error"
-      role="alert"
-    >
-      {{ error }}
-    </p>
-    <h-button type="submit">
-      Подтвердить
-    </h-button>
-    <h-button
-      v-if="book.plans.some((p) => p.id === id)"
-      variant="danger"
-      @click="confirming = true"
-    >
-      Удалить план
-    </h-button>
-    <div
-      v-if="confirming"
-      class="stack"
-    >
-      <p>Удалить распределение этого дохода?</p>
+    <template #actions>
+      <h-button type="submit">
+        Подтвердить
+      </h-button>
       <h-button
+        v-if="book.plans.some((p) => p.id === id)"
         variant="danger"
-        @click="remove"
+        @click="confirming = true"
       >
-        Подтвердить удаление
+        Удалить план
       </h-button>
-      <h-button
-        variant="ghost"
-        @click="confirming = false"
+      <div
+        v-if="confirming"
+        class="stack"
       >
-        Отмена
-      </h-button>
-    </div>
-  </form>
+        <p>Удалить распределение этого дохода?</p>
+        <h-button
+          variant="danger"
+          @click="remove"
+        >
+          Подтвердить удаление
+        </h-button>
+        <h-button
+          variant="ghost"
+          @click="confirming = false"
+        >
+          Отмена
+        </h-button>
+      </div>
+    </template>
+  </h-form>
 </template>

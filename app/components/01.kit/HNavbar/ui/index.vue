@@ -116,10 +116,12 @@ function onPointerUp(event: PointerEvent) {
         :aria-current="model === item.id ? 'page' : undefined"
         @click="model = item.id"
       >
-        <span class="hui-navbar__icon"><slot
-          name="icon"
-          :item="item"
-        /></span>
+        <span class="hui-navbar__icon">
+          <slot
+            name="icon"
+            :item="item"
+          />
+        </span>
         <span class="hui-navbar__label">{{ item.label }}</span>
       </button>
     </nav>
@@ -139,10 +141,12 @@ function onPointerUp(event: PointerEvent) {
         :aria-current="model === item.id ? 'page' : undefined"
         @click="model = item.id"
       >
-        <span class="hui-navbar__icon"><slot
-          name="icon"
-          :item="item"
-        /></span>
+        <span class="hui-navbar__icon">
+          <slot
+            name="icon"
+            :item="item"
+          />
+        </span>
         <span class="hui-navbar__label">{{ item.label }}</span>
       </button>
     </nav>

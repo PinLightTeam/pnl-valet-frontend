@@ -1,4 +1,5 @@
 import type { Ledger } from '../lib'
+import { computed, ref, shallowRef } from 'vue'
 import { empty } from '../lib'
 import { localRepository } from '../services'
 
@@ -45,12 +46,13 @@ export async function save(
   change: (s: Ledger) => void,
   expected = book.value.revision,
   backup = false,
+  errorTarget = error,
 ) {
   if (busy.value)
     return false
 
   busy.value = true
-  error.value = ''
+  errorTarget.value = ''
 
   try {
     const draft = structuredClone(book.value)
@@ -65,7 +67,7 @@ export async function save(
     return true
   }
   catch (e) {
-    error.value = describe(e)
+    errorTarget.value = describe(e)
 
     return false
   }

@@ -2,6 +2,7 @@
 import type { DialogEntry } from '~/components/00.shared/stores/dialog'
 import { useDialogStore } from '~/components/00.shared/stores/dialog'
 import { durationMs } from '../../../../motion/timing'
+import { confirmDiscard } from '../model/confirm'
 import { modalCloseKey } from '../model/context'
 import { createDialogResize } from '../model/resize'
 
@@ -10,14 +11,39 @@ const emit = defineEmits<{ closed: [id: number] }>()
 const store = useDialogStore()
 const dialog = ref<HTMLDialogElement>()
 const content = ref<HTMLElement>()
+const dimensions = computed(() => ({
+  '--modal-width': toValue(props.entry.options.width),
+  ...(props.entry.options.height === 'auto' ? {} : { height: props.entry.options.height }),
+}))
 const id = useId()
 let sizing: ReturnType<typeof createDialogResize> | undefined
 let pressedOutside = false
 let exitTimer: ReturnType<typeof setTimeout> | undefined
 
-function close() {
-  if (!props.closing)
+function isCurrent() {
+  return !props.closing && store.dialogs.value.at(-1)?.id === props.entry.id
+}
+
+async function close() {
+  if (!isCurrent())
+    return
+
+  if (toValue(props.entry.options.dirty) && !await confirmDiscard())
+    return
+
+  if (isCurrent())
     store.close(props.entry.id)
+}
+
+// Native cancel can also come from a system picker. Only handle explicit keys.
+function onEscape(event: KeyboardEvent) {
+  if (event.defaultPrevented || dialog.value?.querySelector(':popover-open, [data-picking]'))
+    return
+
+  event.preventDefault()
+
+  if (!event.repeat && !event.isComposing)
+    void close()
 }
 provide(modalCloseKey, close)
 
@@ -45,6 +71,13 @@ function onBackdrop(event: MouseEvent) {
 }
 
 onMounted(() => {
+  // A save can remove the entry before Vue mounts the panel.
+  if (props.closing) {
+    emit('closed', props.entry.id)
+
+    return
+  }
+
   window.addEventListener(
     'pointerdown',
     onPointerDown,
@@ -103,11 +136,12 @@ onBeforeUnmount(() => {
     ref="dialog"
     class="hui-dialog"
     :class="{ 'is-closing': closing }"
-    :style="{ '--modal-width': entry.options.width, 'height': entry.options.height === 'auto' ? undefined : entry.options.height }"
+    :style="dimensions"
     :aria-labelledby="entry.options.headerModal ? id : undefined"
     :aria-label="entry.options.headerModal ? undefined : toValue(entry.options.title)"
     @animationend.self="finishClose"
-    @cancel.prevent
+    @cancel.self.prevent
+    @keydown.esc="onEscape"
     @click="onBackdrop"
   >
     <div

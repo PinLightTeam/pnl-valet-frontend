@@ -7,9 +7,7 @@ const picker = ref<HTMLInputElement>()
 const model = useBackup()
 const { fileName, previewError, download } = model
 async function preview(event: Event) {
-  await model.preview(event)
-
-  if (model.open.value) {
+  if (await model.preview(event)) {
     openModelDialog(
       BackupDialog,
       model,

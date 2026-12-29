@@ -24,3 +24,5 @@ function findComponentDirs(startPath: string): ComponentsDir[] {
 export const componentsConfig = {
   dirs: findComponentDirs(fileURLToPath(new URL('../app/components/01.kit', import.meta.url))),
 }
+
+export const componentsWatch = [/^components\/01\.kit\/(?:[^/]+\/)*H[^/]+\/index\.ts$/]

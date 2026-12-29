@@ -5,6 +5,7 @@ import CategoryRemoval from './CategoryRemoval.vue'
 const props = defineProps<{ model: ReturnType<typeof useCategories> }>()
 const {
   removal,
+  destination,
   confirmRemoval,
   remove,
   draft,
@@ -20,14 +21,16 @@ const {
 <template>
   <category-removal
     v-if="removal"
+    v-model:destination="destination"
     :removal="removal"
+    :error="error"
     @archive="save(true)"
-    @cancel="removal = undefined"
+    @cancel="removal = undefined; destination = ''"
     @remove="remove"
   />
-  <form
+  <h-form
     v-else-if="draft"
-    class="stack"
+    :error="error"
     @submit.prevent="save()"
   >
     <h-input
@@ -56,32 +59,28 @@ const {
         ]"
       />
     </template>
-    <p
-      v-if="error"
-      role="alert"
-    >
-      {{ error }}
-    </p>
-    <h-button type="submit">
-      Сохранить
-    </h-button>
-    <h-button
-      v-if="editing"
-      variant="secondary"
-      @click="save(true)"
-    >
-      {{ draft.archived ? 'Вернуть' : 'В архив' }}
-    </h-button>
-    <template v-if="editing">
-      <small>Перед удалением можно проверить связанные операции и подкатегории.</small>
-      <h-button
-        variant="danger"
-        @click="confirmRemoval"
-      >
-        Удалить
+    <template #actions>
+      <h-button type="submit">
+        Сохранить
       </h-button>
+      <h-button
+        v-if="editing"
+        variant="secondary"
+        @click="save(true)"
+      >
+        {{ draft.archived ? 'Вернуть' : 'В архив' }}
+      </h-button>
+      <template v-if="editing">
+        <small>Перед удалением можно проверить связанные операции и подкатегории.</small>
+        <h-button
+          variant="danger"
+          @click="confirmRemoval"
+        >
+          Удалить
+        </h-button>
+      </template>
     </template>
-  </form>
+  </h-form>
 </template>
 
 <style lang="scss" scoped src="./style.scss" />

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import process from 'node:process'
 import { inject, it } from 'vitest'
+import { checkCompensation } from './compensation'
 import { browsers, launchBrowser } from './fixtures'
 import { checkHome } from './home'
 import { checkInputFill, checkNumericInput } from './input'
@@ -47,7 +48,17 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       await button(group, picker)
       await button(child, picker)
     }
+    async function newOperation() {
+      await button('+ Операция')
+      await button('Вручную', dialog)
+    }
     async function choose(name: string, value: string) {
+      if (name === 'Тип операции') {
+        await dialog.getByRole('group', { name, exact: true }).getByRole('button', { name: value, exact: true }).click()
+
+        return
+      }
+
       await dialog.getByRole('combobox', { name, exact: true }).click()
       await page.getByRole('option', { name: value, exact: true }).click()
     }
@@ -71,7 +82,7 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       assert(!(await page.locator('.home').textContent() ?? '').includes('₽'))
       await button('Показать суммы')
       await page.locator('.home-cards button').filter({ hasText: 'Карта' }).click()
-      await button('+ Операция')
+      await newOperation()
       const amount = dialog.getByLabel('Сумма')
       assert(await amount.evaluate(el => el === document.activeElement))
       await amount.fill('25')
@@ -80,7 +91,7 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       await save()
       await page.reload()
       await page.getByText('24 274,50 ₽', { exact: true }).waitFor()
-      await button('+ Операция')
+      await newOperation()
       assert.match(await dialog.getByRole('combobox', { name: 'Счёт', exact: true }).textContent() ?? '', /Карта/)
       await button('Закрыть', dialog)
     }
@@ -137,7 +148,7 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       await field.getByText('Архив').waitFor()
       await field.getByText('Питание / Продукты').waitFor()
       await save()
-      await button('+ Операция')
+      await newOperation()
       await field.click()
       await search.fill('продукты')
       await picker.getByText('Ничего не найдено').waitFor()
@@ -167,7 +178,7 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
         ['Расход', 'Хлеб', '100.50', 'Питание / Продукты'],
         ['Перевод', 'Снятие', '10000', 'Кошелёк'],
       ] as const) {
-        await button('+ Операция')
+        await newOperation()
         await choose('Тип операции', type)
         await fillName(type, name)
         await dialog.getByLabel('Сумма').fill(value)
@@ -271,6 +282,8 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       await button('Проверить строки', dialog)
       await dialog.getByText(/уже загружено 1/).waitFor()
       await button('Закрыть', dialog)
+      await button('Выйти без сохранения', page.getByRole('dialog', { name: 'Закрыть без сохранения?' }))
+      await page.waitForFunction(() => !document.querySelector('dialog[open]'))
       await checkQuickExpense()
       await checkHome(
         page,
@@ -282,6 +295,7 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       await button('Закрыть', dialog)
       await page.getByRole('link', { name: 'Все операции' }).click()
       await page.getByText('Найдено · 5').waitFor()
+      await checkCompensation(page, button)
       assert.deepEqual(errors, [])
       process.stdout.write(`${engine.name()} OK\n`)
     }

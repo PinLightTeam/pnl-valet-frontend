@@ -7,8 +7,9 @@ type ComponentProps<C extends Component> = C extends new (...args: never[]) => {
 
 export interface DialogOptions {
   title?: MaybeRefOrGetter<string>
-  width?: string
+  width?: MaybeRefOrGetter<string>
   height?: string
+  dirty?: MaybeRefOrGetter<boolean>
   headerModal?: boolean
   closeable?: boolean
   closeOnOverlayClick?: boolean
@@ -19,6 +20,7 @@ const defaults = {
   title: '',
   width: '440px',
   height: 'auto',
+  dirty: false,
   headerModal: true,
   closeable: true,
   closeOnOverlayClick: true,

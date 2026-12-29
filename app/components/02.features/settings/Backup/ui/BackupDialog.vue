@@ -12,9 +12,10 @@ const {
 </script>
 
 <template>
-  <div
+  <h-form
     v-if="copy"
-    class="stack"
+    as="div"
+    :error="error"
   >
     <p>
       <strong class="backup__file">{{ fileName }}</strong>
@@ -24,20 +25,16 @@ const {
       планов: {{ copy.plans.length }}.
     </p>
     <p>Перед заменой текущая копия будет скачана и сохранена в браузере.</p>
-    <p
-      v-if="error"
-      role="alert"
-    >
-      {{ error }}
-    </p>
-    <h-button
-      variant="danger"
-      :loading="busy"
-      @click="restore"
-    >
-      Заменить данные
-    </h-button>
-  </div>
+    <template #actions>
+      <h-button
+        variant="danger"
+        :loading="busy"
+        @click="restore"
+      >
+        Заменить данные
+      </h-button>
+    </template>
+  </h-form>
 </template>
 
 <style lang="scss" scoped src="./style.scss" />

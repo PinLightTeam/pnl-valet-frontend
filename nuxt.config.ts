@@ -1,6 +1,6 @@
 import { routeRulesConfig, runtimeConfig } from './config/api'
 import { appConfig, cssConfig } from './config/app'
-import { componentsConfig } from './config/components'
+import { componentsConfig, componentsWatch } from './config/components'
 import { nitroConfig } from './config/nitro'
 import { pwaConfig } from './config/pwa'
 
@@ -21,6 +21,7 @@ export default defineNuxtConfig({
     scan: false,
   },
   components: componentsConfig,
+  watch: componentsWatch,
   app: appConfig,
   css: cssConfig,
   runtimeConfig,

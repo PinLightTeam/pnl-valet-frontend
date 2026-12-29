@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DialogEntry } from '~/components/00.shared/stores/dialog'
 import { useDialogStore } from '~/components/00.shared/stores/dialog'
+import { confirmDiscard } from '../model/confirm'
 import Panel from './Panel.vue'
 
 const { dialogs, destroy } = useDialogStore()
@@ -23,6 +24,13 @@ function finish(id: number) {
   rendered.value = rendered.value.filter(row => row.entry.id !== id)
 }
 const route = useRoute()
+const router = useRouter()
+const removeGuard = router.beforeEach(() => {
+  if (dialogs.value.some(entry => toValue(entry.options.dirty)))
+    return confirmDiscard()
+
+  return true
+})
 let previousOverflow: string | undefined
 
 function syncScroll(locked: boolean) {
@@ -43,6 +51,7 @@ watch(
 )
 watch(() => route.fullPath, destroy)
 onBeforeUnmount(() => {
+  removeGuard()
   destroy()
   syncScroll(false)
 })

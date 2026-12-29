@@ -2,10 +2,10 @@
 import type { useCsv } from '../model'
 import { accountName, choices } from '~/components/00.shared/composables'
 import { money, options, types } from '~/components/00.shared/lib'
-import { active, busy, error } from '~/components/00.shared/stores'
+import { active, busy } from '~/components/00.shared/stores'
 import CategoryPicker from '~/components/02.features/ledger/CategoryPicker'
 
-const props = defineProps<{ model: ReturnType<typeof useCsv>, onSaved?: () => void }>()
+const props = defineProps<{ model: ReturnType<typeof useCsv>, onPdf?: () => void, onSaved?: () => void }>()
 const {
   map,
   read,
@@ -14,6 +14,7 @@ const {
   columns,
   selected,
   commit,
+  error,
 } = props.model
 async function saveImport() {
   if (await commit())
@@ -22,19 +23,29 @@ async function saveImport() {
 </script>
 
 <template>
-  <div
-    class="stack"
+  <h-form
+    as="div"
+    :error="error"
   >
     <template v-if="!preview">
-      <small>UTF-8 с заголовком. Одна операция на строку. Поддерживаются доходы и
-        расходы. Переводы и возвраты исключите и внесите вручную.</small>
-      <label>Выписка
-        <input
-          type="file"
-          accept=".csv"
-          style="max-width: 100%"
-          @change="read"
-        ></label>
+      <h-button
+        v-if="onPdf"
+        variant="secondary"
+        @click="onPdf"
+      >
+        PDF · Т-Банк
+      </h-button>
+      <strong v-if="onPdf">CSV</strong>
+      <small>
+        UTF-8 с заголовком. Одна операция на строку. Поддерживаются доходы и
+        расходы. Переводы, возвраты и компенсации исключите и внесите вручную.
+      </small>
+      <h-file-input
+        label="Выписка"
+        accept=".csv"
+        button-label="Выбрать CSV"
+        @change="read"
+      />
       <h-select
         v-model="map.account"
         label="Счёт"
@@ -71,9 +82,6 @@ async function saveImport() {
           label="Знак расходов"
           :options="options({ normal: 'Минус', reverse: 'Плюс' })"
         />
-        <h-button @click="inspect">
-          Проверить строки
-        </h-button>
       </template>
       <small v-else>Нужны минимум три колонки. Проверьте разделитель и кавычки.</small>
     </template>
@@ -87,19 +95,23 @@ async function saveImport() {
       <small
         v-for="issue in preview.issues"
         :key="issue"
-      >{{ issue }}</small>
+      >
+        {{ issue }}
+      </small>
       <div
         v-for="row in preview.rows"
         :key="row.operation.id"
         class="row stack"
       >
-        <label><input
-                 v-model="row.selected"
-                 type="checkbox"
-               >
+        <label>
+          <input
+            v-model="row.selected"
+            type="checkbox"
+          >
           {{ row.operation.date }} · {{ types[row.operation.type] }} ·
           {{ money(row.operation.amount) }}
-          {{ row.possible ? '· Возможный повтор' : '' }}</label>
+          {{ row.possible ? '· Возможный повтор' : '' }}
+        </label>
         <h-input
           v-model="row.operation.name"
           label="Название"
@@ -110,27 +122,34 @@ async function saveImport() {
           :type="row.operation.type"
         />
       </div>
-      <h-button
-        :disabled="!selected.length"
-        :loading="busy"
-        @click="saveImport"
-      >
-        Импортировать · {{ selected.length }}
-      </h-button>
-      <h-button
-        variant="ghost"
-        @click="preview = undefined"
-      >
-        Вернуться к настройке
-      </h-button>
     </template>
-    <p
-      v-if="error"
-      role="alert"
+    <template
+      v-if="preview || columns.length >= 3"
+      #actions
     >
-      {{ error }}
-    </p>
-  </div>
+      <h-button
+        v-if="!preview"
+        @click="inspect"
+      >
+        Проверить строки
+      </h-button>
+      <template v-else>
+        <h-button
+          :disabled="!selected.length"
+          :loading="busy"
+          @click="saveImport"
+        >
+          Импортировать · {{ selected.length }}
+        </h-button>
+        <h-button
+          variant="ghost"
+          @click="preview = undefined"
+        >
+          Вернуться к настройке
+        </h-button>
+      </template>
+    </template>
+  </h-form>
 </template>
 
 <style lang="scss" scoped src="./style.scss" />

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PickerProps } from '../model'
-import { usePicker } from '../model'
+import { uncategorizedFilter, usePicker } from '../model'
 
 const props = defineProps<PickerProps>()
 const model = defineModel<string>({ required: true })
@@ -15,6 +15,23 @@ const {
   byId,
 } = usePicker(props)
 const current = computed(() => byId.value.get(model.value))
+const selectedLabel = computed(() => {
+  if (current.value)
+    return path(current.value)
+
+  if (props.includeUncategorized && model.value === uncategorizedFilter)
+    return 'Без категории'
+
+  return props.type ? props.allowEmpty ? 'Без категории' : 'Выбрать' : 'Все категории'
+})
+const isUncategorized = computed(() => props.includeUncategorized && model.value === uncategorizedFilter)
+const rootLabel = computed(() => {
+  if (parent.value)
+    return props.type ? 'Без подкатегории' : 'Вся группа'
+
+  return props.type && props.allowEmpty ? 'Без категории' : 'Все категории'
+})
+const showUncategorized = computed(() => props.includeUncategorized && !parent.value && 'без категории'.includes(query.value.trim().toLowerCase()))
 const id = useId()
 const trigger = ref<HTMLButtonElement>()
 const menu = ref<HTMLElement>()
@@ -112,9 +129,11 @@ function move(step: number) {
       />
       <span
         class="hui-select__value"
-        :class="{ 'is-placeholder': !current }"
+        :class="{ 'is-placeholder': !current && !isUncategorized }"
         :title="current && path(current)"
-      >{{ current ? path(current) : type ? 'Выбрать' : 'Все категории' }}</span>
+      >
+        {{ selectedLabel }}
+      </span>
       <small v-if="current && archived(current)">Архив</small>
       <h-icon
         class="hui-select__chevron"
@@ -175,7 +194,7 @@ function move(step: number) {
           class="category-list"
         >
           <button
-            v-if="!query.trim() && (parent || !type)"
+            v-if="!query.trim() && (parent || !type || allowEmpty)"
             type="button"
             :aria-pressed="model === group"
             @click="choose(group)"
@@ -184,9 +203,26 @@ function move(step: number) {
               :name="parent ? icon(parent) : 'folder'"
               :size="18"
             />
-            <span>{{ parent ? type ? 'Без подкатегории' : 'Вся группа' : 'Все категории' }}</span>
+            <span>{{ rootLabel }}</span>
             <h-icon
               v-if="model === group"
+              name="check"
+              :size="16"
+            />
+          </button>
+          <button
+            v-if="showUncategorized"
+            type="button"
+            :aria-pressed="isUncategorized"
+            @click="choose(uncategorizedFilter)"
+          >
+            <h-icon
+              name="folder"
+              :size="18"
+            />
+            <span>Без категории</span>
+            <h-icon
+              v-if="isUncategorized"
               name="check"
               :size="16"
             />

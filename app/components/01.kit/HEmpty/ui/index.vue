@@ -4,9 +4,12 @@ defineProps<{ title: string, description?: string }>()
 
 <template>
   <div class="hui-empty">
-    <slot name="icon" /><strong>{{ title }}</strong><p v-if="description">
+    <slot name="icon" />
+    <strong>{{ title }}</strong>
+    <p v-if="description">
       {{ description }}
-    </p><slot />
+    </p>
+    <slot />
   </div>
 </template>
 

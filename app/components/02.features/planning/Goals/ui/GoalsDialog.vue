@@ -6,6 +6,7 @@ const {
   savings,
   draft,
   amount,
+  canCommit,
   commit,
   error,
   choices,
@@ -13,9 +14,9 @@ const {
 </script>
 
 <template>
-  <form
+  <h-form
     v-if="draft"
-    class="stack"
+    :error="error"
     @submit.prevent="commit(1)"
   >
     <template v-if="!draft.target">
@@ -37,28 +38,29 @@ const {
     </template>
     <h-input
       v-model="amount"
+      variant="amount"
       format="decimal"
       required
       label="Сумма, ₽"
     />
     <small>Распределение внутри счёта не меняет его баланс.</small>
-    <p
-      v-if="error"
-      role="alert"
-    >
-      {{ error }}
-    </p>
-    <h-button type="submit">
-      {{
-        draft.target ? 'Отложить' : 'Создать'
-      }}
-    </h-button>
-    <h-button
-      v-if="draft.target"
-      variant="secondary"
-      @click="commit(-1)"
-    >
-      Освободить
-    </h-button>
-  </form>
+    <template #actions>
+      <h-button
+        type="submit"
+        :disabled="!canCommit"
+      >
+        {{
+          draft.target ? 'Отложить' : 'Создать'
+        }}
+      </h-button>
+      <h-button
+        v-if="draft.target"
+        variant="secondary"
+        :disabled="!canCommit"
+        @click="commit(-1)"
+      >
+        Освободить
+      </h-button>
+    </template>
+  </h-form>
 </template>

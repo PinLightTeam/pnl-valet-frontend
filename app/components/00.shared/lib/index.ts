@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { extendCatalog } from './catalog'
+import { validateOperation } from './operationValidation'
+import { claims } from './reimbursements'
 
 export const kinds = {
   debit: 'Дебетовый',
@@ -12,6 +14,7 @@ export const types = {
   income: 'Доход',
   transfer: 'Перевод',
   refund: 'Возврат',
+  unresolved: 'Не разобрано',
 }
 export const themes = { dark: 'Тёмная', light: 'Светлая', system: 'Системная' }
 export const accents = {
@@ -36,6 +39,7 @@ export function check(ok: unknown, message: string): asserts ok {
 }
 export function cents(input: string) {
   const raw = input.replaceAll(/\s/g, '').replace(',', '.')
+  check(raw, 'Укажите сумму')
   check(/^-?\d+(?:\.\d{1,2})?$/.test(raw), 'Укажите сумму с точностью до копеек')
   const [whole = '', fraction = ''] = raw.split('.')
   const result = Number(whole + fraction.padEnd(2, '0'))
@@ -88,13 +92,16 @@ const category = z.strictObject({
 })
 const operation = z.strictObject({
   ...base,
-  type: z.enum(['expense', 'income', 'transfer', 'refund']),
+  type: z.enum(['expense', 'income', 'transfer', 'refund', 'unresolved']),
+  bank: z.strictObject({ account: name, signed: z.int(), fingerprint: z.string().optional(), reimbursement: z.literal(true).optional() }).optional(),
   amount: z.int().positive(),
   date: historic,
   account: name,
   to: z.string(),
   category: z.string(),
   refund: z.string(),
+  compensation: z.literal(true).optional(),
+  allocations: z.array(z.strictObject({ source: name, amount: z.int().positive() })).min(1).optional(),
 })
 const goal = z.strictObject({
   ...base,
@@ -147,24 +154,35 @@ export function put<T extends { id: string }>(list: T[], item: T) {
     list.unshift(item)
   else list[index] = item
 }
-export function spent(o: Operation) {
-  return o.type === 'expense' ? o.amount : o.type === 'refund' ? -o.amount : 0
-}
-function postings(o: Operation) {
+export { periodReport, spent } from './report'
+export function postings(o: Operation) {
   const debit = {
     id: o.id,
     account: o.account,
-    amount: ['expense', 'transfer'].includes(o.type) ? -o.amount : o.amount,
+    amount: o.type === 'unresolved' ? o.bank!.signed : ['expense', 'transfer'].includes(o.type) ? -o.amount : o.amount,
   }
 
-  return o.to ? [debit, { id: o.id, account: o.to, amount: o.amount }] : [debit]
+  return o.type === 'transfer' ? [debit, { id: o.id, account: o.to, amount: o.amount }] : [debit]
 }
-export function balance(s: Ledger, a: Account) {
-  if (a.opening === null)
+export function creditStatus(s: Ledger, a: Account) {
+  const value = balance(s, a)
+
+  return {
+    available: value === null ? null : Math.max(0, a.limit + value),
+    debt: value === null ? null : Math.max(0, -value),
+  }
+}
+
+export function balance(
+  s: Ledger,
+  a: Account,
+  through?: string,
+) {
+  if (a.opening === null || (through && through < a.date))
     return null
 
   return s.operations
-    .flatMap(postings)
+    .flatMap(o => through && o.date > through ? [] : postings(o))
     .reduce((n, p) => (p.account === a.id ? n + p.amount : n), a.opening)
 }
 export const funded = (g: Goal) => g.entries.reduce((n, e) => n + e.amount, 0)
@@ -174,38 +192,39 @@ export function free(s: Ledger, a: Account) {
     - s.goals.filter(g => g.account === a.id).reduce((n, g) => n + funded(g), 0)
   )
 }
-function validateOperation(s: Ledger, o: Operation) {
-  for (const p of postings(o)) {
-    const a = s.accounts.find(v => v.id === p.account)
-    check(a, 'Счёт связан с операциями. Используйте архив.')
-    check(o.date >= a.date, 'Операция раньше даты начального остатка')
-  }
+export function operationStart(
+  ledger: Ledger,
+  account: string,
+  destination = '',
+) {
+  const from = ledger.accounts.find(item => item.id === account)?.date
+  const to = ledger.accounts.find(item => item.id === destination)?.date
 
-  if (o.type === 'transfer') {
-    check(o.to && o.account !== o.to && !o.category && !o.refund, 'Выберите два разных счёта')
-
-    return
-  }
-
-  const c = s.categories.find(v => v.id === o.category)
-  check(!o.to && c?.type === (o.type === 'income' ? 'income' : 'expense'), 'Выберите категорию')
-
-  if (o.type !== 'refund') {
-    check(!o.refund, 'Некорректная привязка')
-
-    return
-  }
-
-  validateRefund(s, o)
+  return to && (!from || to > from) ? to : from
 }
-function validateRefund(s: Ledger, o: Operation) {
-  const source = s.operations.find(v => v.id === o.refund)
-  check(source?.type === 'expense'
-    && source.category === o.category
-    && source.date <= o.date, 'Проверьте исходный расход и связанные возвраты')
-  check(s.operations
-    .filter(r => r.refund === o.refund)
-    .reduce((n, r) => n + r.amount, 0) <= source.amount, 'Возвраты превышают расход')
+
+function validateClaims(rows: Operation[]) {
+  const sources = new Map(rows.map(o => [o.id, o]))
+  const used = new Map<string, number>()
+
+  for (const o of rows) {
+    check(!o.allocations || o.compensation, 'Распределять можно только компенсацию')
+    const parts = claims(o)
+
+    if (!parts.length)
+      continue
+
+    check(new Set(parts.map(p => p.source)).size === parts.length, 'Повтор исходного расхода')
+    check(parts.reduce((sum, p) => sum + p.amount, 0) === o.amount, 'Распределите всю сумму компенсации')
+
+    for (const part of parts) {
+      const source = sources.get(part.source)
+      check(source?.type === 'expense' && source.category === o.category && source.date <= o.date, 'Проверьте исходный расход и связанные возвраты или компенсации')
+      const total = (used.get(source.id) ?? 0) + part.amount
+      check(total <= source.amount, 'Возвраты и компенсации превышают расход')
+      used.set(source.id, total)
+    }
+  }
 }
 export function validate(data: unknown) {
   const parsed = schema.safeParse(data)
@@ -230,7 +249,12 @@ export function validate(data: unknown) {
     }
   }
 
-  for (const o of s.operations) validateOperation(s, o)
+  for (const o of s.operations) {
+    check(!o.compensation || o.type === 'refund', 'Некорректный формат компенсации')
+    validateOperation(s, o)
+  }
+
+  validateClaims(s.operations)
 
   const volume = [
     ...s.operations.map(o => o.amount),

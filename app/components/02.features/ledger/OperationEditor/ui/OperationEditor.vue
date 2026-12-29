@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { useOperationEditor } from '../model'
 import { title } from '~/components/00.shared/composables'
+import { balance, money, operationStart } from '~/components/00.shared/lib'
+import { isOperationKind, operationGroup, transferModes } from '~/components/00.shared/lib/operationKind'
 import { book } from '~/components/00.shared/stores'
 import CategoryPicker from '~/components/02.features/ledger/CategoryPicker'
-import CsvImport from '~/components/02.features/ledger/CsvImport'
+import ExpenseSources from './ExpenseSources.vue'
 
-const props = defineProps<{ model: ReturnType<typeof useOperationEditor>, onSaved?: () => void }>()
+const props = defineProps<{ model: ReturnType<typeof useOperationEditor> }>()
 const {
   quick,
   draft,
@@ -13,10 +15,11 @@ const {
   original,
   accounts,
   expenses,
+  available,
+  sources,
   confirming,
   commit,
   remove,
-  open,
   options,
   types,
   today,
@@ -24,99 +27,116 @@ const {
   error,
 } = props.model
 const fast = computed(() => !original.value && draft.value?.type === 'expense')
-const photo = ref('')
-const file = ref<HTMLInputElement>()
-function clearPhoto() {
-  if (photo.value)
-    URL.revokeObjectURL(photo.value)
+const account = computed(() => book.value.accounts.find(item => item.id === draft.value?.account))
+const minDate = computed(() => operationStart(
+  book.value,
+  draft.value?.account ?? '',
+  draft.value?.type === 'transfer' ? draft.value.to : '',
+))
+const accountBalance = computed(() => account.value ? money(balance(book.value, account.value)) : '')
+const form = ref<{ element?: HTMLElement }>()
+const bank = computed(() => draft.value?.bank)
+const incomingBankTransfer = computed(() => draft.value?.type === 'transfer' && (bank.value?.signed ?? 0) > 0)
+const typeOptions = computed(() => options(types).filter((option) => {
+  if (!bank.value)
+    return option.value !== 'unresolved'
 
-  photo.value = ''
-}
-function preview(event: Event) {
-  const input = event.target as HTMLInputElement
-  const image = input.files?.[0]
+  if (bank.value.reimbursement)
+    return ['unresolved', 'refund', 'transfer'].includes(option.value)
 
-  if (!image)
+  return bank.value.signed < 0 ? ['expense', 'transfer', 'unresolved'].includes(option.value) : option.value !== 'expense'
+}))
+const fromOptions = computed(() => incomingBankTransfer.value ? accounts.value.filter(a => a.value !== bank.value?.account) : accounts.value)
+const modeOptions = computed(() => options(transferModes).filter(option => !(bank.value && bank.value.signed < 0 && option.value === 'compensation') && !(bank.value?.reimbursement && option.value === 'transfer')))
+
+function resetBankAccounts(operation: NonNullable<typeof draft.value>) {
+  const record = operation.bank
+
+  if (!record)
     return
 
-  clearPhoto()
-  photo.value = URL.createObjectURL(image)
-  input.value = ''
+  const incoming = operation.type === 'transfer' && record.signed > 0
+  operation.account = incoming ? '' : record.account
+  operation.to = incoming ? record.account : ''
 }
-onBeforeUnmount(clearPhoto)
+
+function changeType(value: string) {
+  const operation = draft.value
+
+  if (!operation)
+    return
+
+  const kind = operation.bank?.reimbursement && value === 'transfer' ? 'compensation' : value
+
+  if (operation.type === kind || !isOperationKind(kind))
+    return
+
+  operation.type = kind
+  operation.category = ''
+  operation.refund = ''
+  sources.value = []
+  operation.to = ''
+  resetBankAccounts(operation)
+}
+
+onMounted(async () => {
+  await nextTick()
+
+  if (!original.value)
+    form.value?.element?.querySelector<HTMLInputElement>('[autofocus]')?.focus({ preventScroll: true })
+})
 </script>
 
 <template>
-  <form
+  <h-form
     v-if="draft"
-    class="stack"
+    ref="form"
+    class="operation-fields"
+    :error="error"
     @submit.prevent="commit"
   >
+    <h-segmented
+      :model-value="operationGroup(draft.type)"
+      label="Тип операции"
+      :options="typeOptions"
+      @update:model-value="changeType"
+    />
+    <h-segmented
+      v-if="operationGroup(draft.type) === 'transfer'"
+      :model-value="draft.type"
+      label="Вид перевода"
+      :options="modeOptions"
+      @update:model-value="changeType"
+    />
+    <small v-if="draft.type === 'compensation'">Выберите один или несколько расходов одной категории. Компенсация уменьшит расходы в день поступления.</small>
     <h-input
       v-model="amount"
       autofocus
       required
+      :disabled="!!bank"
+      variant="amount"
       format="decimal"
       label="Сумма, ₽"
       placeholder="0"
     />
-    <div
-      v-if="!original"
-      class="sources"
-    >
-      <csv-import
-        :account="draft.account"
-        @saved="open = false; props.onSaved?.()"
+    <div class="operation-fields__account">
+      <h-select
+        v-model="draft.account"
+        :label="incomingBankTransfer ? 'Откуда' : 'Счёт'"
+        :disabled="!!bank && !incomingBankTransfer"
+        :options="fromOptions"
       />
-      <h-button
-        variant="secondary"
-        @click="file?.click()"
+      <small
+        v-if="accountBalance"
+        class="operation-fields__balance"
       >
-        По фото
-      </h-button>
-      <input
-        ref="file"
-        hidden
-        type="file"
-        accept="image/*"
-        @change="preview"
-      >
+        Остаток: {{ accountBalance }}
+      </small>
     </div>
-    <div
-      v-if="photo"
-      class="receipt"
-    >
-      <img
-        :src="photo"
-        alt="Чек"
-      >
-      <small>Введите данные вручную. Фото не сохраняется.</small>
-      <h-button
-        variant="ghost"
-        size="sm"
-        @click="clearPhoto"
-      >
-        Убрать фото
-      </h-button>
-    </div>
-    <h-select
-      v-model="draft.type"
-      label="Тип операции"
-      :options="options(types)"
-      @update:model-value="
-        draft.category = '';
-        draft.refund = '';
-        draft.to = ''
-      "
-    />
-    <h-select
-      v-model="draft.account"
-      label="Счёт"
-      :options="accounts"
-    />
     <h-select
       v-if="draft.type === 'transfer'"
       v-model="draft.to"
+      :disabled="incomingBankTransfer"
       label="Куда"
       :options="accounts.filter((a) => a.value !== draft!.account)"
     />
@@ -126,12 +146,22 @@ onBeforeUnmount(clearPhoto)
       label="Исходный расход"
       :options="expenses"
     />
+    <expense-sources
+      v-else-if="draft.type === 'compensation'"
+      v-model="sources"
+      :expenses="available"
+      :date="draft.date"
+      :amount="amount"
+      :previous="original?.allocations"
+    />
     <category-picker
-      v-else
+      v-else-if="draft.type === 'expense' || draft.type === 'income'"
       v-model="draft.category"
+      :allow-empty="!!bank"
       label="Категория / подкатегория"
       :type="draft.type"
     />
+    <small v-if="draft.type === 'unresolved'">Движение учтено в балансе счёта, но пока не входит в доходы и расходы. Выберите тип, когда уточните назначение.</small>
     <div
       v-if="fast && quick.length"
       class="shortcuts"
@@ -151,21 +181,33 @@ onBeforeUnmount(clearPhoto)
     <nuxt-link
       v-else-if="fast && !book.categories.some(c => !c.archived && !c.parent && c.type === 'expense')"
       to="/settings"
-    >Добавить категорию в настройках</nuxt-link>
+    >
+      Добавить категорию в настройках
+    </nuxt-link>
     <details
       v-if="fast"
       :key="draft.id"
+      class="operation-fields__details"
     >
-      <summary>Название и дата</summary>
+      <summary>
+        <h-icon
+          name="chevron-right"
+          :size="14"
+        />
+        Название и дата
+        <small>{{ draft.date === today() ? 'Сегодня' : draft.date }}</small>
+      </summary>
       <h-input
         v-model="draft.name"
         label="Название"
-        placeholder="Как у категории"
+        placeholder="Например, обед"
         maxlength="120"
       />
       <h-date-picker
         v-model="draft.date"
         required
+        :disabled="!!bank"
+        :min="minDate"
         :max="today()"
         label="Дата"
       />
@@ -175,53 +217,53 @@ onBeforeUnmount(clearPhoto)
         v-model="draft.name"
         required
         label="Название"
+        placeholder="Название операции"
         maxlength="120"
       />
       <h-date-picker
         v-model="draft.date"
         required
+        :disabled="!!bank"
+        :min="minDate"
         :max="today()"
         label="Дата"
       />
     </template>
-    <p
-      v-if="error"
-      role="alert"
-    >
-      {{ error }}
-    </p>
-    <h-button
-      type="submit"
-      :loading="busy"
-    >
-      Сохранить
-    </h-button>
-    <h-button
-      v-if="original"
-      variant="danger"
-      @click="confirming = true"
-    >
-      Удалить
-    </h-button>
-    <div
-      v-if="confirming"
-      class="stack"
-    >
-      <p>Подтвердите удаление. Для перевода будут удалены обе проводки.</p>
+    <small v-if="minDate">Операции доступны с {{ minDate.split('-').reverse().join('.') }}. До этой даты движения уже учтены в начальном остатке.</small>
+    <template #actions>
       <h-button
+        type="submit"
+        :loading="busy"
+      >
+        Сохранить
+      </h-button>
+      <h-button
+        v-if="original"
         variant="danger"
-        @click="remove"
+        @click="confirming = true"
       >
-        Подтвердить удаление
+        Удалить
       </h-button>
-      <h-button
-        variant="ghost"
-        @click="confirming = false"
+      <div
+        v-if="confirming"
+        class="stack"
       >
-        Отмена
-      </h-button>
-    </div>
-  </form>
+        <p>Подтвердите удаление. Для перевода между своими счетами будут удалены обе проводки.</p>
+        <h-button
+          variant="danger"
+          @click="remove"
+        >
+          Подтвердить удаление
+        </h-button>
+        <h-button
+          variant="ghost"
+          @click="confirming = false"
+        >
+          Отмена
+        </h-button>
+      </div>
+    </template>
+  </h-form>
 </template>
 
 <style lang="scss" scoped src="./style.scss" />

@@ -1,0 +1,57 @@
+@use '~/assets/scss/mixins' as mixins;
+
+.add-methods {
+  display: grid;
+  gap: 10px;
+  > small {
+    color: var(--hui-muted);
+  }
+
+  &__item {
+    @include mixins.control;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+    padding: 14px;
+    color: var(--hui-text);
+    background: var(--hui-surface);
+    border: 1px solid var(--hui-border);
+    border-radius: var(--hui-radius);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--hui-accent);
+      background: var(--hui-hover);
+    }
+  }
+
+  &__icon {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: var(--hui-radius-sm);
+    color: var(--hui-accent);
+    background: color-mix(in srgb, var(--hui-accent) 12%, transparent);
+  }
+
+  &__text {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+    small {
+      color: var(--hui-muted);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__arrow {
+    flex: none;
+    color: var(--hui-muted);
+  }
+}

@@ -10,6 +10,7 @@ import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
     description="Бюджет на месяц и цели накоплений."
   />
   <div class="stack">
-    <budget /><goals />
+    <budget />
+    <goals />
   </div>
 </template>

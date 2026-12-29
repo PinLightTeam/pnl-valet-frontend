@@ -1,33 +1,90 @@
 @use '~/assets/scss/mixins' as mixins;
 
-input[type='file']::file-selector-button {
-  @include mixins.file-selector;
+.operation-fields {
+  :deep(.hui-segment-controls) {
+    justify-self: stretch;
+    width: 100%;
+    min-height: 40px;
+
+    button {
+      white-space: normal;
+      padding-inline: 8px;
+      font-size: clamp(10px, 3vw, 12px);
+    }
+  }
+
+  &__account {
+    position: relative;
+  }
+
+  &__balance {
+    position: absolute;
+    top: 0;
+    right: 0;
+    max-width: 80%;
+    color: var(--hui-muted);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  &__details {
+    border-top: 1px solid var(--hui-border);
+    padding-top: 4px;
+
+    summary {
+      @include mixins.control;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 6px;
+      margin-inline: -6px;
+      border-radius: var(--hui-radius-sm);
+      color: var(--hui-muted);
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+      &:hover {
+        background: var(--hui-hover);
+        color: var(--hui-text);
+      }
+
+      small {
+        margin-inline-start: auto;
+        font-size: 11px;
+      }
+
+      svg {
+        flex: none;
+        transition: transform var(--hui-duration) var(--hui-ease);
+      }
+    }
+
+    &[open] {
+      summary svg {
+        transform: rotate(90deg);
+      }
+      > :not(summary) {
+        margin-top: 10px;
+      }
+    }
+  }
 }
 
-.sources,
 .shortcuts {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-top: -6px;
+
   .hui-button {
     padding-inline: 8px;
     font-size: 12px;
+    min-height: 30px;
     white-space: normal;
     overflow-wrap: anywhere;
     min-width: 0;
   }
-}
-.receipt img {
-  width: 100%;
-}
-summary {
-  cursor: pointer;
-  color: var(--hui-muted);
-}
-details[open] > * {
-  margin-bottom: 10px;
-}
-:deep(input[inputmode='decimal']) {
-  font-size: 24px;
-  height: 52px;
 }

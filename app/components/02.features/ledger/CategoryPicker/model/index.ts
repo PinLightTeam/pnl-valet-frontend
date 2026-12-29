@@ -5,7 +5,10 @@ import { book } from '~/components/00.shared/stores'
 export interface PickerProps {
   label: string
   type?: Operation['type']
+  allowEmpty?: boolean
+  includeUncategorized?: boolean
 }
+export const uncategorizedFilter = '__uncategorized__'
 const normalize = (s: string) => s.toLowerCase().replaceAll('ё', 'е').trim()
 
 const byId = computed(() => new Map(book.value.categories.map(c => [c.id, c])))

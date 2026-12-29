@@ -14,51 +14,9 @@ import {
 import { localRepository } from '../app/components/00.shared/services'
 import { prepare } from '../app/components/02.features/ledger/CsvImport/model/parser'
 import { quickExpenses } from '../app/components/02.features/ledger/OperationEditor/model/quick'
+import { card, cash, date, fixture, purchase, transfer } from './ledger-fixture'
 import 'fake-indexeddb/auto'
 
-const date = '2025-01-01'
-const cash: Account = {
-  id: 'a',
-  name: 'Банк',
-  date,
-  kind: 'debit',
-  opening: 20000000,
-  limit: 0,
-  archived: false,
-}
-const card: Account = {
-  ...cash,
-  id: 'b',
-  kind: 'credit',
-  opening: 0,
-  limit: 1000000,
-}
-const purchase: Operation = {
-  id: 'x',
-  name: 'Кафе',
-  date,
-  amount: 100000,
-  type: 'expense',
-  category: '2',
-  account: 'b',
-  to: '',
-  refund: '',
-}
-const transfer: Operation = {
-  ...purchase,
-  id: 't',
-  type: 'transfer',
-  account: 'a',
-  to: 'b',
-  category: '',
-}
-function fixture() {
-  return {
-    ...empty(),
-    accounts: [cash, card],
-    operations: [purchase, transfer],
-  }
-}
 it('stores exact kopecks and validates input', () => {
   expect(cents('1 234,56')).toBe(123456)
   expect(cents('-0.01')).toBe(-1)

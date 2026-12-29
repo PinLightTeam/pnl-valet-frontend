@@ -14,6 +14,8 @@ it('registers only public UI-kit entries, not internal model/index.ts', () => {
     'HModalWrapper',
     'HDonutChart',
     'HEmpty',
+    'HFileInput',
+    'HForm',
     'HIcon',
     'HInput',
     'HMoney',

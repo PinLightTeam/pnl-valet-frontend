@@ -1,6 +1,7 @@
 import type { Ledger, Operation } from '../../../../00.shared/lib'
 import { z } from 'zod'
 import { cents, check, today } from '../../../../00.shared/lib'
+import { sameMovement } from '../../../../00.shared/lib/import'
 
 export interface Mapping {
   account: string
@@ -108,10 +109,7 @@ export function prepare(
         count,
       )
       check(operation.date >= account.date, 'До даты начального остатка')
-      const possible = s.operations.some(o =>
-        (o.account === account.id || o.to === account.id)
-        && o.date === operation.date
-        && o.amount === operation.amount)
+      const possible = s.operations.some(o => sameMovement(operation, o))
       rows.push({ operation, possible, selected: !possible })
     }
     catch (e) {
