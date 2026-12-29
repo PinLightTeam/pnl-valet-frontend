@@ -12,12 +12,12 @@ const parent = ref('')
 const selected = ref('')
 const hidden = ref<string[]>([])
 const palette = [
-  '#ac99f8',
-  '#76ceb1',
-  '#f7bb82',
-  '#91c6ff',
-  '#e79bbb',
-  '#d8d78a',
+  '#75966f',
+  '#c68b6b',
+  '#d1b36f',
+  '#6fa8a5',
+  '#a699bc',
+  '#8e9fae',
 ]
 function root(id: string) {
   return book.value.categories.find(c => c.id === id)?.parent || id || uncategorized
@@ -73,23 +73,24 @@ watch(parent, () => {
 
 <template>
   <page-title
+    compact
     title="Аналитика"
     description="Расходы по категориям за выбранный период."
   />
   <div class="stack">
-    <h-card class="grid">
+    <section class="grid analytics-filters">
       <period
         v-model:account="account"
         v-model:from="from"
         v-model:until="until"
       />
-    </h-card>
+    </section>
     <h-card
       class="stack analytics-card"
       animate-size
     >
       <div class="line">
-        <h2>
+        <h2 class="analytics-heading">
           {{ selected === uncategorized || parent === uncategorized ? 'Без категории' : selected ? title(selected) : parent ? title(parent) : 'Чистые расходы' }}
           <span class="chart-total">
             <h-money :value="report.expenses" />
@@ -103,11 +104,11 @@ watch(parent, () => {
           Назад
         </h-button>
       </div>
-      <small>
-        Валовые расходы <h-money :value="report.gross" />
-        · Возвраты <h-money :value="report.refunds" />
-        · Компенсации <h-money :value="report.compensations" />
-      </small>
+      <div class="analytics-statement">
+        <div><small>Валовые расходы</small><b><h-money :value="report.gross" /></b></div>
+        <div><small>Возвраты</small><b><h-money :value="report.refunds" /></b></div>
+        <div><small>Компенсации</small><b><h-money :value="report.compensations" /></b></div>
+      </div>
       <small v-if="unresolved.count">
         Не разобрано: {{ unresolved.count }} · зачисления <h-money :value="unresolved.plus" /> · списания <h-money :value="unresolved.minus" />. Не входят в доходы и расходы.
       </small>
@@ -139,9 +140,15 @@ watch(parent, () => {
           >
             <h-button
               variant="ghost"
+              :aria-label="g.label"
               @click="drill(g.id)"
             >
-              <span :style="{ color: g.color }">●</span>{{ g.label }}
+              <span
+                class="legend-mark"
+                aria-hidden="true"
+                :style="{ background: g.color }"
+              />
+              {{ g.label }}
               <h-icon
                 name="chevron-right"
                 :size="14"

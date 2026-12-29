@@ -210,7 +210,8 @@ it.each(browsers)('$name: recognize a local screenshot and prevent repeating imp
     await page.waitForFunction(() => !document.querySelector('dialog[open]'))
     await page.getByRole('button', { name: 'Счета', exact: true }).click()
     await page.locator('.accounts__balance [aria-label="4 250 ₽"]').waitFor()
-    await page.getByText(`На ${year}-01-01 · 4 650 ₽`).waitFor()
+    const opening = page.locator('.accounts__opening').filter({ hasText: `${year}-01-01` })
+    await opening.getByText('4 650 ₽', { exact: true }).waitFor()
     assert.deepEqual(external, [])
   }
   finally {

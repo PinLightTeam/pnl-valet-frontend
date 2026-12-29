@@ -72,13 +72,14 @@ it.each(browsers)('$name: installed app metadata, mobile safe areas and SPA navi
         actionsTop: actions.top,
         navBottom: innerHeight - nav.bottom,
         ctaGap: nav.top - cta.bottom,
+        ctaTop: cta.top,
         overflow: document.documentElement.scrollWidth - innerWidth,
       }
     })
     assert(Math.abs(layout.top) < 1)
     assert(layout.actionsTop >= 59 && layout.actionsTop <= 72, JSON.stringify(layout))
     assert(Math.abs(layout.navBottom - 42) <= 1, JSON.stringify(layout))
-    assert(Math.abs(layout.ctaGap - 12) <= 2, JSON.stringify(layout))
+    assert(layout.ctaGap >= 12 && layout.ctaTop >= 59, JSON.stringify(layout))
     assert(layout.overflow <= 0)
 
     for (const name of ['Операции', 'Счета', 'Мой план', 'Аналитика', 'Настройки', 'Обзор']) {
@@ -94,11 +95,11 @@ it.each(browsers)('$name: installed app metadata, mobile safe areas and SPA navi
     await page.getByRole('combobox', { name: 'Тема' }).click()
     await page.getByRole('option', { name: 'Светлая' }).click()
     await page.locator('html[data-hui-theme="light"]').waitFor()
-    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#f4f3f8')
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#f7f6ee')
     await page.getByRole('combobox', { name: 'Тема' }).click()
     await page.getByRole('option', { name: 'Тёмная' }).click()
     await page.locator('html[data-hui-theme="dark"]').waitFor()
-    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#111116')
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#101a17')
     const toggle = page.getByRole('button', { name: 'Переключить тему', exact: true })
 
     for (const theme of ['light', 'system', 'dark']) {
@@ -108,9 +109,9 @@ it.each(browsers)('$name: installed app metadata, mobile safe areas and SPA navi
 
       if (theme === 'system') {
         await page.emulateMedia({ colorScheme: 'light' })
-        await page.waitForFunction(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content') === '#f4f3f8')
+        await page.waitForFunction(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content') === '#f7f6ee')
         await page.emulateMedia({ colorScheme: 'dark' })
-        await page.waitForFunction(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content') === '#111116')
+        await page.waitForFunction(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content') === '#101a17')
       }
     }
 

@@ -75,17 +75,16 @@
     text-align: left;
     cursor: pointer;
     outline-offset: -2px;
-    &[aria-pressed] {
-      border-radius: var(--hui-radius-sm);
-    }
+    border-bottom: 1px solid var(--hui-border);
+    border-radius: 0;
     &:hover {
       background: var(--hui-surface);
     }
     &[aria-pressed='true'] {
-      background: color-mix(in srgb, var(--hui-accent) 14%, var(--hui-panel));
+      background: color-mix(in srgb, var(--hui-journal-action) 11%, var(--hui-panel));
       font-weight: 600;
       svg {
-        color: var(--hui-accent);
+        color: var(--hui-journal-action);
       }
     }
     span small {

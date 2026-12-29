@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { kinds } from '~/components/00.shared/lib'
 import { active, book, sorted } from '~/components/00.shared/stores'
 import { openAccountEditor } from '~/components/02.features/ledger/AccountEditor'
 import { openOperationEditor } from '~/components/02.features/ledger/OperationEditor'
@@ -7,6 +6,7 @@ import Goals from '~/components/02.features/planning/Goals'
 import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
 import History from '~/components/04.widgets/History'
 import { useHome } from '../model'
+import MobileOverview from './MobileOverview.vue'
 
 const {
   total,
@@ -33,7 +33,8 @@ const {
   <page-title
     v-else
     class="home-title"
-    title="Твои деньги"
+    title="Обзор"
+    compact
     description="Сколько есть сейчас и что делать дальше."
     label="Обзор"
   >
@@ -90,76 +91,16 @@ const {
         </h-button>
       </div>
       <div :class="mobile ? undefined : 'overview-dashboard__grid'">
-        <template v-if="mobile">
-          <h-card class="overview-wallet home-total">
-            <div class="line">
-              <h2>Общий баланс</h2>
-              <h-button
-                icon
-                variant="ghost"
-                :aria-label="hidden ? 'Показать суммы' : 'Скрыть суммы'"
-                @click="toggle"
-              >
-                <h-icon :name="hidden ? 'eye-off' : 'eye'" />
-              </h-button>
-            </div>
-            <strong>
-              <h-money
-                :value="overall"
-                :masked="hidden"
-              />
-            </strong>
-            <small v-if="overall === null">
-              Укажите начальные остатки в разделе «Счета».
-            </small>
-          </h-card>
-          <div class="section-head">
-            <h2>Счета</h2>
-            <nuxt-link to="/accounts">
-              Все счета
-              <h-icon
-                name="chevron-right"
-                :size="14"
-              />
-            </nuxt-link>
-          </div>
-          <div class="home-cards">
-            <button
-              v-for="a in cards"
-              :key="a.id"
-              type="button"
-              :aria-pressed="selected === a.id"
-              @click="selected = selected === a.id ? '' : a.id"
-            >
-              <span>
-                <h-icon
-                  :name="a.kind === 'cash' ? 'wallet' : a.kind === 'savings' ? 'shield' : 'card'"
-                  :size="18"
-                />
-                {{ kinds[a.kind] }}
-              </span>
-              <b>{{ a.name }}</b>
-              <strong>
-                <h-money
-                  :value="a.value"
-                  :masked="hidden"
-                />
-              </strong>
-            </button>
-          </div>
-          <h-button
-            class="home-add"
-            size="lg"
-            aria-label="+ Операция"
-            @click="openOperationEditor(undefined, selected, () => selected = '')"
-          >
-            <h-icon
-              name="plus"
-              :size="20"
-            />
-            Операция
-          </h-button>
-        </template>
+        <mobile-overview
+          v-if="mobile"
+          v-model:selected="selected"
+          :available="total('debit', 'cash')"
+          :overall="overall"
+          :cards="cards"
+          :hidden="hidden"
+          @toggle="toggle"
+          @add="openOperationEditor(undefined, selected, () => selected = '')"
+        />
         <template v-else>
           <h-card class="overview-wallet">
             <div class="section-head">

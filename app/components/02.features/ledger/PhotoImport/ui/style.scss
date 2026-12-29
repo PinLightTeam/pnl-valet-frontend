@@ -7,7 +7,7 @@
   progress {
     width: 100%;
     height: 8px;
-    accent-color: var(--hui-accent);
+    accent-color: var(--hui-journal-action);
   }
   &__body,
   &__totals,
@@ -52,10 +52,11 @@
     font: inherit;
     font-size: 13px;
     color: var(--hui-text);
-    background: var(--hui-surface);
-    padding: 10px;
+    background: transparent;
+    padding: 11px 2px;
     border: 0;
-    border-radius: var(--hui-radius-sm);
+    border-bottom: 1px solid var(--hui-border);
+    border-radius: 0;
     cursor: pointer;
     list-style: none;
 
@@ -227,6 +228,7 @@
   }
 
   &__amount {
+    font-family: var(--hui-number-font);
     text-align: right;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePeriod } from '~/components/00.shared/composables'
-import { options, types } from '~/components/00.shared/lib'
+import { options, periodReport, types } from '~/components/00.shared/lib'
 import { operationGroup, operationKind } from '~/components/00.shared/lib/operationKind'
 import { active, book } from '~/components/00.shared/stores'
 import CategoryPicker from '~/components/02.features/ledger/CategoryPicker'
@@ -38,11 +38,16 @@ const filtered = computed(() => rows.value.filter(operation =>
   operation.name.toLowerCase().includes(search.value.trim().toLowerCase())
   && (!type.value || type.value === operationGroup(operationKind(operation)))
   && matchesCategory(operation)))
+
+const report = computed(() => periodReport(filtered.value))
+const totalLabel = computed(() => from.value || until.value ? 'За выбранный период' : 'За всё время')
 </script>
 
 <template>
   <page-title
-    title="Операции"
+    title="Журнал"
+    label="Операции"
+    compact
     description="История движения денег по счетам."
   >
     <h-button
@@ -57,10 +62,65 @@ const filtered = computed(() => rows.value.filter(operation =>
       Операция
     </h-button>
   </page-title>
-  <div class="stack">
-    <h-card class="stack ledger">
-      <div class="line">
-        <h2>Найдено · {{ filtered.length }}</h2>
+  <section class="ledger">
+    <div class="ledger-summary">
+      <small>{{ totalLabel }}</small>
+      <div class="ledger-summary__values">
+        <div>
+          <span>Поступило</span>
+          <strong><h-money :value="report.income" /></strong>
+        </div>
+        <div>
+          <span>Потрачено</span>
+          <strong><h-money :value="report.expenses" /></strong>
+        </div>
+      </div>
+    </div>
+    <div class="ledger-toolbar">
+      <h-segmented
+        v-model="type"
+        label="Тип"
+        :options="[{ value: '', label: 'Все' }, ...options(types).filter(option => option.value !== 'unresolved' || hasUnresolved)]"
+      />
+      <div class="ledger-search">
+        <h-input
+          v-model="search"
+          type="search"
+          label="Поиск по названию"
+          placeholder="Поиск"
+        />
+        <h-button
+          class="filter-toggle"
+          variant="secondary"
+          :aria-expanded="expanded"
+          @click="expanded = !expanded"
+        >
+          <h-icon
+            name="settings"
+            :size="16"
+          />
+          Фильтры {{ filterCount || '' }}
+        </h-button>
+      </div>
+    </div>
+    <div
+      class="grid filters"
+      :class="{ 'is-expanded': expanded }"
+    >
+      <category-picker
+        v-model="category"
+        label="Категория"
+        include-uncategorized
+      />
+      <period
+        v-model:account="account"
+        v-model:from="from"
+        v-model:until="until"
+      />
+    </div>
+    <div class="ledger-list">
+      <div class="ledger-list__head">
+        <small aria-live="polite">Найдено · {{ filtered.length }}</small>
         <div
           v-if="active.length"
           class="ledger-imports"
@@ -75,53 +135,12 @@ const filtered = computed(() => rows.value.filter(operation =>
           Добавить счёт
         </nuxt-link>
       </div>
-      <div class="ledger-toolbar">
-        <h-segmented
-          v-model="type"
-          label="Тип"
-          :options="[{ value: '', label: 'Все' }, ...options(types).filter(option => option.value !== 'unresolved' || hasUnresolved)]"
-        />
-        <div class="ledger-search">
-          <h-input
-            v-model="search"
-            type="search"
-            label="Поиск по названию"
-            placeholder="Например, такси"
-          />
-          <h-button
-            class="filter-toggle"
-            variant="secondary"
-            :aria-expanded="expanded"
-            @click="expanded = !expanded"
-          >
-            <h-icon
-              name="settings"
-              :size="16"
-            />
-            Фильтры {{ filterCount || '' }}
-          </h-button>
-        </div>
-      </div>
-      <div
-        class="grid filters"
-        :class="{ 'is-expanded': expanded }"
-      >
-        <category-picker
-          v-model="category"
-          label="Категория"
-          include-uncategorized
-        />
-        <period
-          v-model:account="account"
-          v-model:from="from"
-          v-model:until="until"
-        />
-      </div>
-      <div>
-        <history :rows="filtered" />
-      </div>
-    </h-card>
-  </div>
+      <history
+        :rows="filtered"
+        daily-totals
+      />
+    </div>
+  </section>
 </template>
 
 <style lang="scss" scoped src="./style.scss" />

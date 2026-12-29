@@ -2,49 +2,57 @@
 
 .add-methods {
   display: grid;
-  gap: 10px;
-  > small {
-    color: var(--hui-muted);
-  }
 
   &__item {
     @include mixins.control;
     display: flex;
     align-items: center;
     width: 100%;
-    gap: 12px;
-    padding: 14px;
+    gap: 14px;
+    min-height: 62px;
+    padding: 12px 0;
     color: var(--hui-text);
-    background: var(--hui-surface);
-    border: 1px solid var(--hui-border);
-    border-radius: var(--hui-radius);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--hui-border);
     text-align: left;
     cursor: pointer;
 
+    &:last-child {
+      border-bottom: 0;
+    }
+
     &:hover,
     &:focus-visible {
-      border-color: var(--hui-accent);
-      background: var(--hui-hover);
+      .add-methods__text strong,
+      .add-methods__arrow {
+        color: var(--hui-accent);
+      }
     }
   }
 
   &__icon {
-    width: 42px;
-    height: 42px;
+    width: 26px;
+    height: 26px;
     flex: none;
     display: grid;
     place-items: center;
-    border-radius: var(--hui-radius-sm);
-    color: var(--hui-accent);
-    background: color-mix(in srgb, var(--hui-accent) 12%, transparent);
+    color: var(--hui-muted);
   }
 
   &__text {
     display: grid;
-    gap: 4px;
+    gap: 3px;
     min-width: 0;
     flex: 1;
+
+    strong {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
     small {
+      font-size: 12px;
       color: var(--hui-muted);
       overflow-wrap: anywhere;
     }

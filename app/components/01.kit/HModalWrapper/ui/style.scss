@@ -3,7 +3,7 @@
   border: 1px solid var(--hui-border);
   background: var(--hui-panel);
   color: var(--hui-text);
-  border-radius: var(--hui-radius-xl);
+  border-radius: var(--hui-radius);
   padding: 24px;
   margin: auto;
   inset: var(--hui-safe-top) var(--hui-safe-right) var(--hui-safe-bottom) var(--hui-safe-left);
@@ -23,7 +23,7 @@
 }
 .hui-dialog::backdrop {
   background: #08080bb0;
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(2px);
   animation: hui-backdrop-in var(--hui-duration) var(--hui-ease);
 }
 .hui-dialog[open].is-closing {
@@ -56,7 +56,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   gap: 12px;
 }
 .hui-dialog-header h2 {
@@ -88,4 +88,10 @@
 html[data-hui-keyboard='true'] .hui-dialog {
   inset-block: max(var(--hui-safe-top), var(--hui-visible-top)) var(--hui-visible-bottom);
   max-height: max(0px, calc(var(--hui-visible-height) - max(0px, var(--hui-safe-top) - var(--hui-visible-top)) - 24px));
+}
+
+@media (max-width: 360px) {
+  .hui-dialog {
+    padding: 16px;
+  }
 }

@@ -38,3 +38,32 @@
     min-height: 38px;
   }
 }
+
+.page-title--compact {
+  align-items: center;
+  margin-bottom: 22px;
+  gap: 12px;
+
+  > :slotted(.hui-button[data-variant='primary']) {
+    background: var(--hui-journal-action);
+    color: var(--hui-journal-on-action);
+    border-radius: var(--hui-radius);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(25px, 2.7vw, 34px);
+    letter-spacing: -1px;
+  }
+}
+@media (max-width: 560px) {
+  .page-title--compact {
+    flex-wrap: nowrap;
+    margin-bottom: 16px;
+
+    > :slotted(.hui-button) {
+      flex: none;
+      padding-inline: 10px;
+    }
+  }
+}

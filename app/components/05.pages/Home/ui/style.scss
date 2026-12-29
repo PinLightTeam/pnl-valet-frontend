@@ -2,84 +2,22 @@
   flex-wrap: wrap;
 }
 .home {
-  padding-bottom: 80px;
+  padding-bottom: 12px;
+
+  .transactions-card {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 8px 0;
+  }
+
   .transactions-card :deep(.history-empty) {
     padding: 12px 0;
   }
+
   &-label {
     position: absolute;
     clip-path: inset(50%);
-  }
-  &-total {
-    padding: clamp(18px, 4vw, 32px);
-    gap: 12px;
-    margin-bottom: 20px;
-    strong {
-      font-size: clamp(30px, 7vw, 54px);
-      letter-spacing: -0.05em;
-      line-height: 1.25;
-    }
-  }
-  &-cards {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-    gap: 12px;
-    margin: 12px 0 16px;
-    button {
-      flex: 0 0 84%;
-      scroll-snap-align: start;
-      &:only-child {
-        flex-basis: 100%;
-      }
-      background: var(--hui-panel);
-      color: inherit;
-      text-align: left;
-      padding: 18px;
-      border: 1px solid var(--hui-border);
-      border-radius: var(--hui-radius-xl);
-      cursor: pointer;
-      min-width: 0;
-      overflow-wrap: anywhere;
-      &:hover,
-      &[aria-pressed='true'] {
-        border-color: var(--hui-accent);
-      }
-      &[aria-pressed='true'] {
-        background: color-mix(in srgb, var(--hui-accent) 10%, var(--hui-panel));
-      }
-      &:focus-visible {
-        outline: 2px solid var(--hui-accent);
-        outline-offset: -3px;
-      }
-    }
-    button > span {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--hui-muted);
-      font-size: 12px;
-      svg {
-        color: var(--hui-accent);
-      }
-    }
-    b {
-      display: block;
-      margin: 16px 0 4px;
-      font-size: 15px;
-    }
-    strong {
-      font-size: 21px;
-    }
-  }
-  &-add {
-    min-height: 52px;
-    position: fixed;
-    bottom: var(--hui-mobile-nav-space);
-    inset-inline: calc(16px + var(--hui-safe-left)) calc(16px + var(--hui-safe-right));
-    width: auto;
-    z-index: 9;
   }
 }
 
@@ -111,9 +49,17 @@
   }
 }
 .overview-wallet {
-  background:
-    radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--hui-accent) 18%, transparent), transparent 72%),
-    var(--hui-panel);
+  background: var(--hui-journal-ink);
+  color: var(--hui-journal-on-ink);
+  border-color: var(--hui-journal-ink);
+  border-radius: var(--hui-radius);
+
+  small,
+  .section-head p,
+  .section-head a {
+    color: var(--hui-journal-muted);
+  }
+
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -136,7 +82,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    border-top: 1px solid var(--hui-border);
+    border-top: 1px solid var(--hui-journal-muted);
     padding-top: 16px;
 
     > div {
@@ -167,17 +113,29 @@
     display: grid;
     place-items: center;
     flex: none;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--hui-accent) 12%, var(--hui-surface));
-    color: var(--hui-accent);
+    border-radius: var(--hui-radius);
+    background: transparent;
+    color: var(--hui-journal-muted);
 
     &.is-debt {
       color: var(--hui-warning);
-      background: color-mix(in srgb, var(--hui-warning) 10%, var(--hui-surface));
+      background: transparent;
     }
   }
 }
+.overview-plan,
+.overview-month,
+.transactions-card {
+  border-radius: var(--hui-radius);
+}
+
 .overview-plan {
+  :deep(.hui-button[data-variant='primary']) {
+    background: var(--hui-journal-action);
+    color: var(--hui-journal-on-action);
+    border-radius: var(--hui-radius);
+  }
+
   &__body {
     margin-top: 18px;
     display: grid;
@@ -248,6 +206,8 @@
     gap: 4px;
     flex: none;
     white-space: nowrap;
+    color: var(--hui-journal-action);
+    text-decoration: none;
 
     svg {
       flex: none;
@@ -264,6 +224,9 @@
   }
 }
 .overview-wallet.welcome {
+  background: var(--hui-panel);
+  color: var(--hui-text);
+  border-color: var(--hui-border);
   display: grid;
   justify-content: center;
   padding-block: clamp(32px, 6vw, 80px);
@@ -306,7 +269,7 @@
   .section-head {
     gap: 8px;
     h2 {
-      font-size: 16px;
+      font-size: 21px;
     }
     p {
       font-size: 11px;

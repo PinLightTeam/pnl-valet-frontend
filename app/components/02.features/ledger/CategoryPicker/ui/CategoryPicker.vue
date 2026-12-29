@@ -53,8 +53,10 @@ function position() {
   const below = end - rect.bottom
   const height = Math.min(end - start - 8, Math.max(120, Math.min(374, Math.max(above, below) - 14)))
   const desired = above > below ? rect.top - height - 6 : rect.bottom + 6
-  panel.style.width = `${rect.width}px`
-  panel.style.left = `${rect.left}px`
+  const width = Math.min(window.innerWidth - 16, Math.max(230, rect.width))
+  const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))
+  panel.style.width = `${width}px`
+  panel.style.left = `${left}px`
   panel.style.height = `${height}px`
   panel.style.top = `${Math.max(start + 4, Math.min(desired, end - height - 4))}px`
 }

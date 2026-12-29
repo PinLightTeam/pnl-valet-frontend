@@ -24,6 +24,7 @@
     color: var(--hui-danger);
     background: color-mix(in srgb, var(--hui-danger) 8%, var(--hui-panel));
     border: 1px solid color-mix(in srgb, var(--hui-danger) 24%, var(--hui-border));
+    border-left: 3px solid var(--hui-danger);
     border-radius: var(--hui-radius);
     padding: 10px 12px;
     font-size: 12px;

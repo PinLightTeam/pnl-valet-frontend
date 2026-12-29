@@ -1,13 +1,13 @@
 .hui-progress {
   width: 100%;
-  height: 8px;
+  height: 6px;
   background: var(--hui-surface);
   overflow: hidden;
-  border-radius: 99px;
+  border-radius: var(--hui-radius);
 }
 .hui-progress > div {
   height: 100%;
-  background: var(--hui-accent);
+  background: var(--hui-journal-action);
   border-radius: inherit;
   transition: width 0.4s var(--hui-ease);
 }

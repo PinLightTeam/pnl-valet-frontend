@@ -23,7 +23,7 @@ function edit(goal?: Parameters<typeof model.edit>[0]) {
 </script>
 
 <template>
-  <h-card class="stack">
+  <h-card class="stack goal-ledger">
     <div class="line">
       <h2 class="actions">
         <h-icon name="shield" />Цели
@@ -42,6 +42,7 @@ function edit(goal?: Parameters<typeof model.edit>[0]) {
     <div
       v-for="a in savings"
       :key="a.id"
+      class="goal-ledger__account"
       :class="{ negative: free(book, a) < 0 }"
     >
       {{ a.name }} · Свободно <h-money :value="free(book, a)" />
@@ -50,6 +51,7 @@ function edit(goal?: Parameters<typeof model.edit>[0]) {
     <div
       v-for="g in book.goals"
       :key="g.id"
+      class="goal-ledger__goal"
     >
       <button
         class="line row"
@@ -69,3 +71,5 @@ function edit(goal?: Parameters<typeof model.edit>[0]) {
     </div>
   </h-card>
 </template>
+
+<style lang="scss" scoped src="./style.scss" />

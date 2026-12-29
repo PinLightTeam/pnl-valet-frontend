@@ -3,19 +3,28 @@ defineProps<{
   title: string
   description: string
   label?: string
+  compact?: boolean
 }>()
 </script>
 
 <template>
-  <div class="page-title">
+  <div
+    class="page-title"
+    :class="{ 'page-title--compact': compact }"
+  >
     <div>
-      <p class="eyebrow">
+      <p
+        v-if="!compact"
+        class="eyebrow"
+      >
         ЛИЧНЫЕ ФИНАНСЫ
       </p>
       <h1 :aria-label="label">
         {{ title }}
       </h1>
-      <p>{{ description }}</p>
+      <p v-if="!compact">
+        {{ description }}
+      </p>
     </div>
     <slot />
   </div>

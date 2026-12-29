@@ -12,10 +12,9 @@ export const appConfig = {
     htmlAttrs: {
       'lang': 'ru',
       'data-hui-theme': 'dark',
-      'data-hui-accent': 'lavender',
     },
     meta: [
-      { name: 'theme-color', content: '#111116' },
+      { name: 'theme-color', content: '#101a17' },
       { name: 'mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },

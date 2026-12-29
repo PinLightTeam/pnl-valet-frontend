@@ -7,6 +7,7 @@ import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
 
 <template>
   <page-title
+    compact
     title="Счета"
     description="Остатки, накопления и кредитные лимиты."
   >
@@ -23,19 +24,23 @@ import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
   </page-title>
   <div class="stack">
     <div class="accounts__grid">
-      <h-card
+      <article
         v-for="a in book.accounts"
         :key="a.id"
         class="accounts__card"
+        :class="{ 'is-archived': a.archived }"
       >
-        <div>
-          <span class="actions">
-            <h-icon :name="a.kind === 'savings' ? 'shield' : a.kind === 'cash' ? 'wallet' : 'card'" />
+        <div class="accounts__identity">
+          <h-icon
+            :name="a.kind === 'savings' ? 'shield' : a.kind === 'cash' ? 'wallet' : 'card'"
+            :size="24"
+          />
+          <div>
+            <h2>{{ a.name }}</h2>
             <small>{{ kinds[a.kind] }} {{ a.archived ? '· Архив' : '' }}</small>
-          </span>
-          <h2>{{ a.name }}</h2>
+          </div>
         </div>
-        <div>
+        <div class="accounts__figures">
           <small>Остаток</small>
           <strong class="accounts__balance">
             <h-money :value="balance(book, a)" />
@@ -54,19 +59,22 @@ import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
             {{ a.kind === 'credit' ? 'Превышен лимит' : 'Недостаточно средств' }}
           </p>
         </div>
-        <small>На {{ a.date }} · {{ money(a.opening) }}</small>
+        <small class="accounts__opening">
+          Начало учёта · {{ a.date }}
+          <b>{{ money(a.opening) }}</b>
+        </small>
         <div class="line accounts__actions">
           <nuxt-link :to="{ path: '/operations', query: { account: a.id } }">
             История
           </nuxt-link>
           <h-button
-            variant="secondary"
+            variant="ghost"
             @click="openAccountEditor(a)"
           >
             Изменить
           </h-button>
         </div>
-      </h-card>
+      </article>
     </div>
     <h-card
       v-if="!book.accounts.length"

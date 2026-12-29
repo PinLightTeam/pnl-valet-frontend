@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import type { Operation } from '~/components/00.shared/lib'
 import { accountName, title } from '~/components/00.shared/composables'
-import { money, types } from '~/components/00.shared/lib'
+import { money, periodReport, types } from '~/components/00.shared/lib'
+import { categoryIcons } from '~/components/00.shared/lib/catalog'
+import { book } from '~/components/00.shared/stores'
 import { openOperationEditor } from '~/components/02.features/ledger/OperationEditor'
 
-defineProps<{
+const props = defineProps<{
   rows: Operation[]
   compact?: boolean
   maskAmounts?: boolean
+  dailyTotals?: boolean
   onEdit?: (row: Operation) => void
 }>()
 
@@ -40,6 +43,45 @@ const icons = {
   refund: 'reply',
   unresolved: 'folder',
 }
+
+const categories = computed(() => new Map(book.value.categories.map(category => [category.id, category])))
+
+function iconName(operation: Operation) {
+  if (operation.type === 'expense' || operation.type === 'income') {
+    const category = categories.value.get(operation.category)
+    const icon = category && categoryIcons.get(category.parent || category.id)
+
+    if (icon)
+      return icon
+  }
+
+  return icons[operation.compensation ? 'transfer' : operation.type]
+}
+
+const daily = computed(() => {
+  const groups = new Map<string, Operation[]>()
+
+  if (props.dailyTotals) {
+    for (const row of props.rows) {
+      const group = groups.get(row.date) ?? []
+      group.push(row)
+      groups.set(row.date, group)
+    }
+  }
+
+  return new Map([...groups].map(([date, group]) => [date, periodReport(group).result]))
+})
+
+function dayNet(date: string) {
+  const value = daily.value.get(date) ?? 0
+  const sign = value > 0 ? '+' : value < 0 ? '−' : ''
+
+  return sign + money(Math.abs(value))
+}
+
+function showOperationLabel(operation: Operation) {
+  return operation.compensation || !['expense', 'income'].includes(operation.type)
+}
 </script>
 
 <template>
@@ -53,12 +95,20 @@ const icons = {
     v-for="(o, i) in rows"
     :key="o.id"
   >
-    <small
+    <div
       v-if="!compact && rows[i - 1]?.date !== o.date"
-      class="day"
+      class="history-day"
     >
-      {{ o.date.split('-').reverse().join('.') }}
-    </small>
+      <small class="day">{{ o.date.split('-').reverse().join('.') }}</small>
+      <small
+        v-if="dailyTotals"
+        class="day-net"
+        :class="{ positive: (daily.get(o.date) ?? 0) > 0 }"
+        title="Доходы минус расходы по показанным операциям, без внутренних переводов"
+      >
+        {{ maskAmounts ? '••••••' : dayNet(o.date) }}
+      </small>
+    </div>
     <button
       class="transaction"
       @click="onEdit ? onEdit(o) : openOperationEditor(o)"
@@ -67,7 +117,7 @@ const icons = {
         class="transaction-icon"
         :class="{ positive: isCredit(o) }"
       >
-        <h-icon :name="icons[o.compensation ? 'transfer' : o.type]" />
+        <h-icon :name="iconName(o)" />
       </span>
       <span class="transaction-name">
         <strong>{{ o.name }}</strong>
@@ -87,7 +137,7 @@ const icons = {
         :class="{ positive: isCredit(o) }"
       >
         {{ maskAmounts ? '••••••' : amountText(o) }}
-        <small v-if="!compact || o.compensation || o.type === 'unresolved'">
+        <small v-if="showOperationLabel(o)">
           {{ operationLabel(o) }}
         </small>
       </b>

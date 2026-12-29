@@ -10,12 +10,11 @@ export function useInit() {
     systemLight.value = preference?.matches ?? false
   }
   const themeColor = computed(() => book.value.theme === 'light' || (book.value.theme === 'system' && systemLight.value)
-    ? '#f4f3f8'
-    : '#111116')
+    ? '#f7f6ee'
+    : '#101a17')
   useHead(computed(() => ({
     htmlAttrs: {
       'data-hui-theme': book.value.theme,
-      'data-hui-accent': book.value.accent,
     },
     meta: [{ name: 'theme-color', content: themeColor.value }],
   })))

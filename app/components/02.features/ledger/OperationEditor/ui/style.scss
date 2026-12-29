@@ -1,16 +1,108 @@
 @use '~/assets/scss/mixins' as mixins;
 
 .operation-fields {
+  gap: 12px;
+
   :deep(.hui-segment-controls) {
+    --hui-segment-pad: 0px;
+    background: transparent;
+    border: 0;
+    border-block: 1px solid var(--hui-border);
+    border-radius: 0;
+
+    .hui-segment-controls__indicator {
+      border-radius: 0;
+      background: var(--hui-journal-action);
+      box-shadow: none;
+    }
     justify-self: stretch;
     width: 100%;
     min-height: 40px;
 
     button {
       white-space: normal;
-      padding-inline: 8px;
-      font-size: clamp(10px, 3vw, 12px);
+      border-radius: 0;
+      padding-inline: 3px;
+      &[aria-pressed='true'] {
+        color: var(--hui-journal-on-action);
+      }
+      overflow-wrap: normal;
+      font-size: clamp(11px, 3vw, 12px);
     }
+  }
+
+  :deep(.hui-input),
+  :deep(.hui-select),
+  :deep(.hui-date__trigger) {
+    background: transparent;
+    border-radius: var(--hui-radius-sm);
+  }
+
+  :deep(.hui-select-field),
+  :deep(.hui-date) {
+    display: grid;
+    grid-template-columns: minmax(74px, 32%) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    border-bottom: 1px solid var(--hui-border);
+
+    > label {
+      color: var(--hui-muted);
+      font-weight: 500;
+    }
+
+    > small {
+      grid-column: 1 / -1;
+    }
+  }
+
+  :deep(.hui-select),
+  :deep(.hui-date__trigger) {
+    justify-content: flex-end;
+    border: 0;
+    padding: 10px 0 10px 2px;
+    font-weight: 600;
+
+    &:focus-visible,
+    &[aria-expanded='true'] {
+      color: var(--hui-accent);
+    }
+  }
+
+  :deep(.hui-select__value) {
+    flex: 0 1 auto;
+  }
+
+  :deep(.hui-date__trigger) {
+    gap: 12px;
+  }
+
+  :deep(.hui-input--amount) {
+    font-family: var(--hui-number-font);
+    height: 76px;
+    background: transparent;
+    font-size: clamp(32px, 9vw, 49px);
+    border: 0;
+    border-bottom: 1px solid var(--hui-border);
+    border-radius: 0;
+    padding-inline: 0;
+
+    &:focus {
+      border-color: var(--hui-journal-action);
+    }
+  }
+
+  :deep(.hui-form__actions > .hui-button) {
+    border-radius: var(--hui-radius);
+  }
+
+  :deep(.hui-form__actions > .hui-button[data-variant='primary']) {
+    background: var(--hui-journal-action);
+    color: var(--hui-journal-on-action);
+  }
+
+  :deep(.hui-form__actions > .hui-button[data-variant='danger']) {
+    background: transparent;
   }
 
   &__account {
@@ -18,10 +110,9 @@
   }
 
   &__balance {
-    position: absolute;
-    top: 0;
-    right: 0;
-    max-width: 80%;
+    text-align: right;
+    margin-top: 3px;
+    font-family: var(--hui-number-font);
     color: var(--hui-muted);
     font-size: 11px;
     white-space: nowrap;
@@ -80,8 +171,17 @@
   margin-top: -6px;
 
   .hui-button {
-    padding-inline: 8px;
+    padding-inline: 9px;
     font-size: 12px;
+    border-radius: var(--hui-radius-sm);
+
+    &[data-variant='secondary'] {
+      background: transparent;
+    }
+    &[aria-pressed='true'] {
+      background: var(--hui-journal-action);
+      color: var(--hui-journal-on-action);
+    }
     min-height: 30px;
     white-space: normal;
     overflow-wrap: anywhere;

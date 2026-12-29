@@ -16,11 +16,16 @@
   }
 
   &--amount {
-    height: 60px;
-    font-size: clamp(22px, 6vw, 28px);
-    font-weight: 600;
+    height: 70px;
+    font-family: var(--hui-number-font);
+    font-size: clamp(28px, 7vw, 39px);
+    font-weight: 650;
     font-variant-numeric: tabular-nums;
-    background: color-mix(in srgb, var(--hui-accent) 5%, var(--hui-surface));
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--hui-border);
+    border-radius: 0;
+    padding-inline: 0;
   }
 
   &--typing {

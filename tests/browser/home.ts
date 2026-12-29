@@ -7,10 +7,13 @@ async function checkMobileHistory(page: Page) {
   await page.locator('.day').first().waitFor()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   const last = await page.locator('.transaction').last().boundingBox()
-  const cta = await page.locator('.home-add').boundingBox()
+  const nav = await page.locator('.sidebar').boundingBox()
   assert(last, 'Last transaction must be visible')
-  assert(cta, 'Add-operation button must be visible')
-  assert(last.y + last.height <= cta.y, JSON.stringify({ last, cta }))
+  assert(nav, 'Navigation must be visible')
+  assert(last.y + last.height <= nav.y, JSON.stringify({ last, nav }))
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const cta = await page.locator('.home-add').boundingBox()
+  assert(cta && cta.y >= 0 && cta.y + cta.height <= nav.y, 'Add-operation button is immediately visible on the overview')
 }
 
 async function captureHome(

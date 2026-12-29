@@ -6,11 +6,14 @@ import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
 
 <template>
   <page-title
+    compact
     title="Мой план"
     description="Бюджет на месяц и цели накоплений."
   />
-  <div class="stack">
+  <div class="plan-spread">
     <budget />
     <goals />
   </div>
 </template>
+
+<style lang="scss" scoped src="./style.scss" />

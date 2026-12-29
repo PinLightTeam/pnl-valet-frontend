@@ -17,6 +17,13 @@ import { quickExpenses } from '../app/components/02.features/ledger/OperationEdi
 import { card, cash, date, fixture, purchase, transfer } from './ledger-fixture'
 import 'fake-indexeddb/auto'
 
+it('accepts legacy accent preferences in version 1 backups', () => {
+  for (const accent of ['lavender', 'sage', 'sky', 'peach'] as const) {
+    const ledger = validate({ ...empty(), accent })
+    expect(ledger.accent).toBe(accent)
+  }
+})
+
 it('stores exact kopecks and validates input', () => {
   expect(cents('1 234,56')).toBe(123456)
   expect(cents('-0.01')).toBe(-1)

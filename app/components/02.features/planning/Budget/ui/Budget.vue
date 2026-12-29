@@ -33,23 +33,23 @@ function edit() {
     <p v-if="!income.length">
       Сначала добавьте доход в операциях.
     </p>
-    <small>
-      Укажите лимит расходов и резерв вручную. План не перемещает деньги.
-      Повторное сохранение заменяет распределение выбранного дохода.
-    </small>
+    <small v-if="income.length">План не перемещает деньги. Повторное сохранение заменяет распределение выбранного дохода.</small>
     <div
       v-for="[month, row] in months"
       :key="month"
-      class="row"
+      class="budget__month"
     >
-      <b>{{ month }}</b>
+      <b class="budget__period">{{ month }}</b>
       <h-progress
         v-if="row.budget > 0"
         label="Расходы от лимита"
         :value="100 * row.actual / row.budget"
       />
-      <p>Лимит <h-money :value="row.budget" /> · Резерв <h-money :value="row.reserve" /></p>
-      <p>Расходы <h-money :value="row.actual" /></p>
+      <div class="budget__summary">
+        <div><small>Лимит</small><b><h-money :value="row.budget" /></b></div>
+        <div><small>Резерв</small><b><h-money :value="row.reserve" /></b></div>
+        <div><small>Расходы</small><b><h-money :value="row.actual" /></b></div>
+      </div>
       <strong :class="{ negative: row.actual > row.budget }">
         {{ row.actual > row.budget ? 'Перерасход' : 'Осталось' }}
         <h-money :value="Math.abs(row.budget - row.actual)" />

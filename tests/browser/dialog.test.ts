@@ -120,7 +120,7 @@ it.each(browsers)('$name: dialog stack, backdrop, animation and focus', async ({
     await dialogs.getByRole('button', { name: 'Вручную', exact: true }).click()
     assert.equal(await dialogs.getByLabel('Сумма').inputValue(), '125')
 
-    for (const [theme, hoverColor] of [['light', 'rgb(229, 225, 238)'], ['dark', 'rgb(46, 46, 57)']] as const) {
+    for (const [theme, hoverColor] of [['light', 'rgb(224, 229, 213)'], ['dark', 'rgb(48, 66, 57)']] as const) {
       await page.evaluate(value => document.documentElement.dataset.huiTheme = value, theme)
 
       for (const name of ['Закрыть', 'Другой способ']) {

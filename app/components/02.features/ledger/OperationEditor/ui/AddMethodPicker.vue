@@ -7,13 +7,13 @@ const methods = [
   {
     value: 'manual',
     title: 'Вручную',
-    description: 'Расход, доход или перевод',
+    description: 'Расход, доход, перевод, возврат',
     icon: 'edit',
   },
   {
     value: 'file',
     title: 'Из файла',
-    description: 'Банковская выписка · PDF / CSV',
+    description: 'Выписка PDF или CSV',
     icon: 'folder',
   },
   {
@@ -27,7 +27,6 @@ const methods = [
 
 <template>
   <div class="add-methods">
-    <small>Как хочешь добавить операцию?</small>
     <button
       v-for="method in methods"
       :key="method.value"

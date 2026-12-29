@@ -1,57 +1,85 @@
-.day {
-  margin-top: 14px;
-  color: var(--hui-accent);
+.history-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0 7px;
+  border-bottom: 1px solid var(--hui-border);
+
+  .day,
+  .day-net {
+    color: var(--hui-muted);
+    font-family: var(--hui-number-font);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .day-net.positive {
+    color: var(--hui-success);
+  }
 }
+
 .transaction {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 0;
+  min-height: 62px;
+  padding: 10px 0;
+  border: 0;
   border-bottom: 1px solid var(--hui-border);
-  border-width: 0 0 1px;
   width: 100%;
   background: transparent;
   color: inherit;
   text-align: left;
   cursor: pointer;
   font: inherit;
+  box-sizing: border-box;
 
   &:last-child {
-    padding-bottom: 0;
-    border: 0;
+    border-bottom: 0;
   }
 
-  &:hover .transaction-icon {
-    background: color-mix(in srgb, var(--hui-accent) 22%, var(--hui-surface));
+  &:hover .transaction-name strong {
+    color: var(--hui-accent);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
   }
 }
+
 .transaction-icon {
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 13px;
-  width: 41px;
-  height: 41px;
-  background: var(--hui-surface);
-  color: var(--hui-accent);
-  transition: background var(--hui-duration);
+  width: 36px;
+  height: 36px;
+  border-radius: 0;
+  background: none;
+  color: var(--hui-muted);
 
   &.positive {
     color: var(--hui-success);
-    background: color-mix(in srgb, var(--hui-success) 10%, var(--hui-panel));
   }
 }
+
 .transaction-name {
   flex: 1;
   min-width: 0;
+
   strong {
-    font-size: 13px;
+    display: block;
+    font-size: 14px;
     font-weight: 600;
+    line-height: 1.4;
   }
+
   small {
     display: block;
+    margin-top: 2px;
     font-size: 11px;
     color: var(--hui-muted);
+    line-height: 1.4;
   }
 }
 .transaction-date {
@@ -64,22 +92,29 @@
   min-width: 100px;
   max-width: 46%;
   text-align: right;
-  font-size: 14px;
+  font-size: 15px;
   white-space: normal;
+  font-weight: 650;
+  font-family: var(--hui-number-font);
   font-variant-numeric: tabular-nums;
+
+  small {
+    font-family: var(--hui-font);
+    font-weight: 400;
+    font-size: 11px;
+  }
 }
 .history-empty {
   text-align: center;
-  padding: 36px 0;
+  padding: 30px 0;
 }
 @media (max-width: 700px) {
   .transaction-icon {
     height: 32px;
     width: 32px;
-    border-radius: 10px;
   }
   .transaction-amount {
-    font-size: 12px;
+    font-size: 14px;
   }
   .transaction-date {
     display: none;
@@ -90,6 +125,6 @@
     min-width: 0;
   }
   .transaction {
-    gap: 8px;
+    gap: 9px;
   }
 }

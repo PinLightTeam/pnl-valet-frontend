@@ -1,0 +1,10 @@
+.plan-spread {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+
+  @media (max-width: 1020px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

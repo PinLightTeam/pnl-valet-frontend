@@ -1,26 +1,99 @@
 .ledger {
-  .line {
-    flex-wrap: wrap;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+
+  &-summary {
+    display: grid;
+    gap: 9px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hui-border);
+
+    > small {
+      font-weight: 600;
+      color: var(--hui-muted);
+    }
+
+    &__values {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+      max-width: 590px;
+
+      > div {
+        border-left: 2px solid var(--hui-success);
+        padding-left: 10px;
+        min-width: 0;
+
+        &:last-child {
+          border-color: var(--hui-danger);
+        }
+
+        > span {
+          display: block;
+          color: var(--hui-muted);
+          font-size: 12px;
+        }
+        > strong {
+          display: block;
+          font-size: clamp(18px, 5vw, 29px);
+          line-height: 1.25;
+          letter-spacing: -0.8px;
+        }
+      }
+    }
   }
 
   &-imports {
     display: flex;
+    justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px;
 
     :deep(.hui-button) {
-      padding-inline: 10px;
+      padding-inline: 8px;
+      min-height: 34px;
+      background: transparent;
+      border-color: transparent;
+      color: var(--hui-muted);
+      font-size: 12px;
+
+      &:hover {
+        color: var(--hui-text);
+        background: var(--hui-hover);
+      }
     }
   }
 
   &-toolbar {
     display: grid;
-    grid-template-columns: minmax(0, 530px) minmax(180px, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 320px);
     align-items: end;
-    gap: 14px;
+    gap: 18px;
 
-    .hui-segment-controls {
+    :deep(.hui-segment-controls) {
+      --hui-segment-pad: 0px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--hui-border);
+      border-radius: 0;
+      min-height: 44px;
       width: 100%;
+
+      .hui-segment-controls__indicator {
+        background: transparent;
+        border-radius: 0;
+        border-bottom: 2px solid var(--hui-journal-action);
+        box-shadow: none;
+      }
+
+      button {
+        border-radius: 0;
+        padding-inline: 7px;
+        &[aria-pressed='true'] {
+          color: var(--hui-text);
+        }
+      }
     }
   }
 
@@ -33,6 +106,36 @@
     > :first-child {
       flex: 1;
       min-width: 0;
+    }
+
+    :deep(.hui-input-field > label) {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+
+  :deep(.hui-input),
+  :deep(.hui-select),
+  :deep(.hui-date__trigger) {
+    background: var(--hui-panel);
+    border-radius: var(--hui-radius-sm);
+  }
+
+  &-list {
+    border-top: 1px solid var(--hui-border);
+    margin-top: 6px;
+    min-width: 0;
+
+    &__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-block: 6px;
+
+      > small {
+        white-space: nowrap;
+      }
     }
   }
 }
@@ -51,8 +154,13 @@
 }
 
 @media (max-width: 980px) {
+  .ledger-summary {
+    padding-bottom: 13px;
+  }
+
   .ledger-toolbar {
     grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 
   .filters {
@@ -64,6 +172,7 @@
   .filter-toggle {
     display: flex;
     flex: none;
+    border-radius: var(--hui-radius-sm);
   }
 
   .filters:not(.is-expanded) {
@@ -72,16 +181,24 @@
 
   .ledger :deep(.hui-segment-controls button) {
     padding-inline: 0;
-    font-size: clamp(10px, 2.9vw, 13px);
+    font-size: clamp(11px, 2.9vw, 13px);
     white-space: normal;
+  }
+
+  .ledger-list__head {
+    flex-wrap: wrap;
+  }
+
+  .ledger-imports {
+    gap: 0;
+
+    :deep(.hui-button) {
+      padding-inline: 5px;
+    }
   }
 }
 
 @media (max-width: 360px) {
-  .ledger.hui-card {
-    padding-inline: 10px;
-  }
-
   .filters {
     grid-template-columns: minmax(0, 1fr);
   }

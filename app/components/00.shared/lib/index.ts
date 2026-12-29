@@ -17,12 +17,6 @@ export const types = {
   unresolved: 'Не разобрано',
 }
 export const themes = { dark: 'Тёмная', light: 'Светлая', system: 'Системная' }
-export const accents = {
-  lavender: 'Лаванда',
-  sage: 'Шалфей',
-  sky: 'Небо',
-  peach: 'Персик',
-}
 export function options(labels: Record<string, string>) {
   return Object.entries(labels).map(([value, label]) => ({ value, label }))
 }
@@ -114,6 +108,7 @@ const schema = z.strictObject({
   version: z.literal(1),
   revision: z.int().nonnegative(),
   theme: z.enum(['dark', 'light', 'system']),
+  // Legacy field kept for v1 backups; the interface uses one theme-aware accent.
   accent: z.enum(['lavender', 'sage', 'sky', 'peach']),
   accounts: z.array(account),
   categories: z.array(category),

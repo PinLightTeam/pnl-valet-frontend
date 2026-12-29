@@ -1,0 +1,36 @@
+.goal-ledger {
+  &__account {
+    color: var(--hui-muted);
+    font-size: 13px;
+    padding-top: 6px;
+  }
+
+  &__goal {
+    border-top: 1px solid var(--hui-border);
+    padding-top: 8px;
+    display: grid;
+    gap: 10px;
+
+    .row {
+      padding-block: 9px;
+      border-bottom: 0;
+      gap: 8px;
+
+      > span {
+        flex: 1;
+        min-width: 100px;
+        font-weight: 600;
+      }
+
+      small {
+        font-weight: 400;
+        color: var(--hui-muted);
+        margin-top: 3px;
+      }
+
+      > b {
+        font-family: var(--hui-number-font);
+      }
+    }
+  }
+}

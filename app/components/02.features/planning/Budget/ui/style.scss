@@ -1,5 +1,36 @@
 .budget {
-  background:
-    radial-gradient(ellipse at 90% 0, color-mix(in srgb, var(--hui-accent) 16%, transparent), transparent 65%),
-    var(--hui-panel);
+  &__month {
+    display: grid;
+    gap: 12px;
+    border-top: 1px solid var(--hui-border);
+    padding: 14px 0 5px;
+    min-width: 0;
+  }
+
+  &__period {
+    font-family: var(--hui-number-font);
+    font-size: 13px;
+    color: var(--hui-muted);
+    letter-spacing: 0.2px;
+  }
+
+  &__summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+
+    > div {
+      border-left: 2px solid var(--hui-border);
+      padding-left: 8px;
+      min-width: 0;
+      b {
+        display: block;
+        font-size: clamp(13px, 2.2vw, 19px);
+      }
+    }
+  }
+
+  &__month > strong {
+    font-size: 15px;
+  }
 }

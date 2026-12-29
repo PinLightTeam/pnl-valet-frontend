@@ -57,3 +57,21 @@ html[data-hui-keyboard='true'] {
     visibility: hidden;
   }
 }
+
+// Interface copy is set in a system sans; financial figures retain the Valet typeface.
+.brand,
+.amount,
+input[inputmode='numeric'],
+input[inputmode='decimal'] {
+  font-family: var(--hui-number-font);
+}
+
+input[type='checkbox'],
+input[type='radio'],
+progress {
+  accent-color: var(--hui-accent);
+}
+::selection {
+  color: var(--hui-text);
+  background: color-mix(in srgb, var(--hui-accent) 25%, var(--hui-panel));
+}

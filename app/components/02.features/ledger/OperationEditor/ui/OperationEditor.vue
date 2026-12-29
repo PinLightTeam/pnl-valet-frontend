@@ -108,7 +108,7 @@ onMounted(async () => {
       :options="modeOptions"
       @update:model-value="changeType"
     />
-    <small v-if="draft.type === 'compensation'">Выберите один или несколько расходов одной категории. Компенсация уменьшит расходы в день поступления.</small>
+    <small v-if="draft.type === 'compensation'">Выберите исходные расходы одной категории.</small>
     <h-input
       v-model="amount"
       autofocus
@@ -158,10 +158,10 @@ onMounted(async () => {
       v-else-if="draft.type === 'expense' || draft.type === 'income'"
       v-model="draft.category"
       :allow-empty="!!bank"
-      label="Категория / подкатегория"
+      label="Категория"
       :type="draft.type"
     />
-    <small v-if="draft.type === 'unresolved'">Движение учтено в балансе счёта, но пока не входит в доходы и расходы. Выберите тип, когда уточните назначение.</small>
+    <small v-if="draft.type === 'unresolved'">Учтено в балансе, но не в доходах или расходах.</small>
     <div
       v-if="fast && quick.length"
       class="shortcuts"
@@ -211,6 +211,7 @@ onMounted(async () => {
         :max="today()"
         label="Дата"
       />
+      <small v-if="minDate">Начало учёта: {{ minDate.split('-').reverse().join('.') }}. Более ранние движения входят в начальный остаток.</small>
     </details>
     <template v-else>
       <h-input
@@ -229,7 +230,7 @@ onMounted(async () => {
         label="Дата"
       />
     </template>
-    <small v-if="minDate">Операции доступны с {{ minDate.split('-').reverse().join('.') }}. До этой даты движения уже учтены в начальном остатке.</small>
+    <small v-if="minDate && !fast">Начало учёта: {{ minDate.split('-').reverse().join('.') }}. Более ранние движения входят в начальный остаток.</small>
     <template #actions>
       <h-button
         type="submit"

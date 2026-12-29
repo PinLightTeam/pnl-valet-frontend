@@ -48,14 +48,11 @@ function toggleTheme() {
       >
         <template #logo>
           <span class="brand">
-            <span class="brand-mark">
-              <h-icon name="wallet" />
-            </span>
             <span class="brand-copy">
               <strong>
-                PnL Valet<span class="brand-dot">.</span>
+                valet<span class="brand-dot">.</span>
               </strong>
-              <small>Личные финансы</small>
+              <small>Финансовый журнал</small>
             </span>
           </span>
         </template>
@@ -66,6 +63,7 @@ function toggleTheme() {
     </aside>
     <main>
       <header class="topbar">
+        <span class="mobile-brand">valet<span>.</span></span>
         <div class="breadcrumb">
           PnL Valet
           <h-icon

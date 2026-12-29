@@ -17,11 +17,11 @@
   max-width: 100%;
 }
 .hui-button[data-variant='primary'] {
-  background: var(--hui-accent);
-  color: var(--hui-on-accent);
+  background: var(--hui-journal-action);
+  color: var(--hui-journal-on-action);
 }
 .hui-button[data-variant='secondary'] {
-  background: var(--hui-surface);
+  background: transparent;
   border-color: var(--hui-border);
   color: var(--hui-text);
 }
