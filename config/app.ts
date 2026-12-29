@@ -3,7 +3,7 @@ import type { NuxtConfig } from 'nuxt/schema'
 export const appConfig = {
   head: {
     title: 'PnL Valet',
-    viewport: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content',
+    viewport: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual',
     link: [
       { rel: 'manifest', href: '/manifest.webmanifest' },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },

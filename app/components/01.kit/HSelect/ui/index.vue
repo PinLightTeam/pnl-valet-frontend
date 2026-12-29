@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SelectOption } from '../model/types'
 import { optionLabel } from '../model/selection'
+import { positionSelect } from './position'
 import SelectMenu from './SelectMenu.vue'
 import SelectTrigger from './SelectTrigger.vue'
 
@@ -51,26 +52,16 @@ function position() {
   if (!menu || !button)
     return
 
-  const rect = button.getBoundingClientRect()
+  const result = positionSelect(
+    menu,
+    button,
+    floating.value,
+  )
 
-  if (rect.bottom < 0 || rect.top > window.innerHeight) {
+  if (result === undefined)
     close()
-
-    return
-  }
-
-  const below = window.innerHeight - rect.bottom - 14
-  const top = rect.top - 14
-  above.value = below < Math.min(260, top) && top > below
-  const maxHeight = Math.max(64, Math.min(280, above.value ? top : below))
-  menu.style.maxHeight = `${maxHeight}px`
-
-  if (!floating.value)
-    return
-
-  menu.style.width = `${rect.width}px`
-  menu.style.left = `${rect.left}px`
-  menu.style.top = `${above.value ? Math.max(6, rect.top - 6 - menu.offsetHeight) : rect.bottom + 6}px`
+  else
+    above.value = result
 }
 
 function scrollActive() {
@@ -123,6 +114,8 @@ function close() {
     true,
   )
   window.removeEventListener('resize', position)
+  window.visualViewport?.removeEventListener('resize', position)
+  window.visualViewport?.removeEventListener('scroll', position)
   window.removeEventListener(
     'scroll',
     position,
@@ -164,6 +157,8 @@ async function show(last = false) {
     true,
   )
   window.addEventListener('resize', position)
+  window.visualViewport?.addEventListener('resize', position)
+  window.visualViewport?.addEventListener('scroll', position)
   window.addEventListener(
     'scroll',
     position,
@@ -187,7 +182,7 @@ function choose(index: number) {
 
   model.value = option.value
   close()
-  trigger.value?.focus()
+  trigger.value?.focus({ preventScroll: true })
 }
 
 function move(direction: number) {

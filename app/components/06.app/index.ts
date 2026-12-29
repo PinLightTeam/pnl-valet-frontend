@@ -1,6 +1,8 @@
 import { book, connect, load } from '../00.shared/stores'
+import { watchKeyboardViewport } from './keyboard'
 
 export function useInit() {
+  let stopViewport: (() => void) | undefined
   let disconnect: (() => void) | undefined
   const systemLight = ref(false)
   let preference: MediaQueryList | undefined
@@ -18,6 +20,7 @@ export function useInit() {
     meta: [{ name: 'theme-color', content: themeColor.value }],
   })))
   onMounted(() => {
+    stopViewport = watchKeyboardViewport()
     preference = matchMedia('(prefers-color-scheme: light)')
     updateSystemTheme()
     preference.addEventListener('change', updateSystemTheme)
@@ -27,5 +30,6 @@ export function useInit() {
   onUnmounted(() => {
     preference?.removeEventListener('change', updateSystemTheme)
     disconnect?.()
+    stopViewport?.()
   })
 }

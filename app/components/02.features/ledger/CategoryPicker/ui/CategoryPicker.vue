@@ -51,11 +51,12 @@ function position() {
   const end = start + (viewport?.height ?? window.innerHeight)
   const above = rect.top - start
   const below = end - rect.bottom
-  const height = Math.min(374, Math.max(above, below) - 14)
+  const height = Math.min(end - start - 8, Math.max(120, Math.min(374, Math.max(above, below) - 14)))
+  const desired = above > below ? rect.top - height - 6 : rect.bottom + 6
   panel.style.width = `${rect.width}px`
   panel.style.left = `${rect.left}px`
-  panel.style.height = `${Math.max(120, height)}px`
-  panel.style.top = `${above > below ? Math.max(start + 4, rect.top - height - 6) : rect.bottom + 6}px`
+  panel.style.height = `${height}px`
+  panel.style.top = `${Math.max(start + 4, Math.min(desired, end - height - 4))}px`
 }
 function cleanup() {
   window.removeEventListener('resize', position)
@@ -65,6 +66,7 @@ function cleanup() {
     true,
   )
   window.visualViewport?.removeEventListener('resize', position)
+  window.visualViewport?.removeEventListener('scroll', position)
 }
 async function browse(id = '') {
   group.value = id
@@ -88,6 +90,7 @@ function toggle() {
       true,
     )
     window.visualViewport?.addEventListener('resize', position)
+    window.visualViewport?.addEventListener('scroll', position)
     browse()
   }
 }

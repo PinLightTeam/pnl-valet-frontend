@@ -77,6 +77,8 @@ function close(restore = false) {
     true,
   )
   window.removeEventListener('resize', position)
+  window.visualViewport?.removeEventListener('resize', position)
+  window.visualViewport?.removeEventListener('scroll', position)
   window.removeEventListener(
     'scroll',
     position,
@@ -127,6 +129,8 @@ async function show() {
     true,
   )
   window.addEventListener('resize', position)
+  window.visualViewport?.addEventListener('resize', position)
+  window.visualViewport?.addEventListener('scroll', position)
   window.addEventListener(
     'scroll',
     position,

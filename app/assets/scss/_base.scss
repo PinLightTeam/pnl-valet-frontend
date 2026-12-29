@@ -50,3 +50,10 @@ html {
 a {
   color: var(--hui-accent);
 }
+
+html[data-hui-keyboard='true'] {
+  .shell .sidebar,
+  .home-add {
+    visibility: hidden;
+  }
+}

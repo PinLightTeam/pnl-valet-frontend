@@ -134,6 +134,7 @@ main {
 @media (max-width: 560px) {
   .shell {
     display: block;
+    min-height: var(--hui-stable-height, 100svh);
     padding-bottom: var(--hui-mobile-nav-space);
   }
   .sidebar {

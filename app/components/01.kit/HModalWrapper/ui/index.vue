@@ -31,23 +31,47 @@ const removeGuard = router.beforeEach(() => {
 
   return true
 })
-let previousOverflow: string | undefined
+let unlockScroll: (() => void) | undefined
 
 function syncScroll(locked: boolean) {
-  if (locked && previousOverflow === undefined) {
-    previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+  if (locked && !unlockScroll) {
+    const style = document.body.style
+    const previous = {
+      overflow: style.overflow,
+      position: style.position,
+      top: style.top,
+      left: style.left,
+      right: style.right,
+    }
+    const y = window.scrollY
+    const path = route.fullPath
+    const mobile = matchMedia('(pointer: coarse)').matches
+    style.overflow = 'hidden'
+
+    if (mobile) {
+      style.position = 'fixed'
+      style.top = `-${y}px`
+      style.left = '0'
+      style.right = '0'
+    }
+
+    unlockScroll = () => {
+      Object.assign(style, previous)
+
+      if (mobile && route.fullPath === path)
+        window.scrollTo({ top: y, behavior: 'instant' })
+    }
   }
-  else if (!locked && previousOverflow !== undefined) {
-    document.body.style.overflow = previousOverflow
-    previousOverflow = undefined
+  else if (!locked && unlockScroll) {
+    unlockScroll()
+    unlockScroll = undefined
   }
 }
 
 watch(
   () => rendered.value.length > 0,
   syncScroll,
-  { flush: 'post' },
+  { flush: 'pre' },
 )
 watch(() => route.fullPath, destroy)
 onBeforeUnmount(() => {

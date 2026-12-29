@@ -88,6 +88,9 @@
     width: 100%;
     background: var(--hui-surface);
     padding-inline: 10px;
+    @media (pointer: coarse) {
+      font-size: 16px;
+    }
   }
 
   &__option {

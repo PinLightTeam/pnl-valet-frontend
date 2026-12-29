@@ -11,7 +11,7 @@
   @include mixins.control;
   @include mixins.input;
 
-  @media (max-width: 560px) {
+  @media (pointer: coarse), (max-width: 560px) {
     font-size: 16px;
   }
 

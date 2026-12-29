@@ -11,6 +11,8 @@
   transition: width var(--hui-layout-duration, 260ms) var(--hui-ease);
   max-height: calc(100dvh - 32px - var(--hui-safe-top) - var(--hui-safe-bottom));
   overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
   box-shadow: var(--hui-shadow);
 }
 .hui-dialog-content {
@@ -81,4 +83,9 @@
   .hui-dialog[open].is-closing::backdrop {
     animation: none;
   }
+}
+
+html[data-hui-keyboard='true'] .hui-dialog {
+  inset-block: max(var(--hui-safe-top), var(--hui-visible-top)) var(--hui-visible-bottom);
+  max-height: max(0px, calc(var(--hui-visible-height) - max(0px, var(--hui-safe-top) - var(--hui-visible-top)) - 24px));
 }
