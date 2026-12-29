@@ -1,5 +1,3 @@
-import { onBeforeUnmount, shallowRef } from 'vue'
-
 interface TypedText {
   id: number
   value: string
@@ -11,6 +9,7 @@ interface TypedText {
 
 function textStyle(input: HTMLInputElement): Record<string, string> {
   const css = getComputedStyle(input)
+
   return {
     top: `${Number.parseFloat(css.borderTopWidth) + Number.parseFloat(css.paddingTop)}px`,
     left: `${Number.parseFloat(css.borderLeftWidth) + Number.parseFloat(css.paddingLeft)}px`,
@@ -49,15 +48,23 @@ export function useTypingAnimation() {
     typing.value = undefined
   }
 
-  function animate(input: HTMLInputElement, event: InputEvent, previous: string) {
+  function animate(
+    input: HTMLInputElement,
+    event: InputEvent,
+    previous: string,
+  ) {
     stop()
     const end = input.selectionStart
     const data = event.data
+
     if (end === null || !data || !isTypedCharacter(event) || !canAnimate(input, previous))
       return
+
     const start = end - data.length
+
     if (start < 0)
       return
+
     const style = textStyle(input)
     typing.value = {
       id: ++id,
@@ -76,5 +83,6 @@ export function useTypingAnimation() {
   }
 
   onBeforeUnmount(stop)
+
   return { typing, animate, stop, finish }
 }

@@ -30,6 +30,7 @@ export function createApiClient(base: string, transport: ApiTransport) {
   ): Promise<T> {
     if (!path.startsWith('/') || path.startsWith('//'))
       throw new Error('API path должен начинаться с /')
+
     try {
       return await transport(path, {
         baseURL: base,
@@ -44,10 +45,13 @@ export function createApiClient(base: string, transport: ApiTransport) {
     }
     catch (error) {
       const status = errorStatus(error)
+
       if (status === 401)
         throw new Error('Сессия недействительна. Локальные данные сохранены.')
+
       if (typeof status === 'number' && status >= 400)
         throw new Error('Сервер не смог выполнить запрос. Попробуйте позже.')
+
       throw new Error('Не удалось связаться с API. Проверьте интернет и настройки cookie.')
     }
   }
@@ -57,25 +61,41 @@ export function createApiClient(base: string, transport: ApiTransport) {
       path: string,
       query?: Query,
       headers?: HeadersInit,
-    ) => request<T>('GET', path, { query, headers }),
+    ) => request<T>(
+      'GET',
+      path,
+      { query, headers },
+    ),
 
     postReq: <T>(
       path: string,
       body?: Body,
       headers?: HeadersInit,
-    ) => request<T>('POST', path, { body, headers }),
+    ) => request<T>(
+      'POST',
+      path,
+      { body, headers },
+    ),
 
     putReq: <T>(
       path: string,
       body?: Body,
       headers?: HeadersInit,
-    ) => request<T>('PUT', path, { body, headers }),
+    ) => request<T>(
+      'PUT',
+      path,
+      { body, headers },
+    ),
 
     delReq: <T>(
       path: string,
       query?: Query,
       headers?: HeadersInit,
-    ) => request<T>('DELETE', path, { query, headers }),
+    ) => request<T>(
+      'DELETE',
+      path,
+      { query, headers },
+    ),
 
   }
 }

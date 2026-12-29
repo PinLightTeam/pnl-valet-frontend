@@ -4,6 +4,7 @@ import { browsers, launchBrowser } from './fixtures'
 
 it.each(browsers)('$name: dialog stack, backdrop, animation and focus', async ({ engine }) => {
   const browser = await launchBrowser(engine)
+
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 800 } })
     await page.goto(inject('browserUrls').primary)

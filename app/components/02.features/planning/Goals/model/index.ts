@@ -1,5 +1,4 @@
 import type { Goal } from '~/components/00.shared/lib'
-import { computed, ref } from 'vue'
 import {
   accountName,
   choices,
@@ -16,8 +15,7 @@ import { active, book, error } from '~/components/00.shared/stores'
 
 export function useGoals() {
   const savings = computed(() =>
-    active.value.filter(a => a.kind === 'savings' && a.opening !== null),
-  )
+    active.value.filter(a => a.kind === 'savings' && a.opening !== null))
   const { start, open, submit } = useEditor()
   const draft = ref<Goal>()
   const amount = ref('')
@@ -37,8 +35,10 @@ export function useGoals() {
     submit((s) => {
       const g = draft.value!
       const value = cents(amount.value)
+
       if (value <= 0)
         throw new Error('Введите положительную сумму')
+
       if (g.target) {
         allocate(
           s,
@@ -52,5 +52,20 @@ export function useGoals() {
     })
   }
 
-  return { savings, draft, amount, edit, commit, open, submit, error, book, choices, money, accountName, free, funded }
+  return {
+    savings,
+    draft,
+    amount,
+    edit,
+    commit,
+    open,
+    submit,
+    error,
+    book,
+    choices,
+    money,
+    accountName,
+    free,
+    funded,
+  }
 }

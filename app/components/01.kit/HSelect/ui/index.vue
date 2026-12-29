@@ -1,20 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
-
-interface Option {
-  label: string
-  value: string
-  disabled?: boolean
-}
+import type { SelectOption } from '../model/types'
+import SelectMenu from './SelectMenu.vue'
+import SelectTrigger from './SelectTrigger.vue'
 
 defineOptions({ inheritAttrs: false })
-const props = withDefaults(defineProps<{ label: string, options: Option[], disabled?: boolean, placeholder?: string }>(), { placeholder: 'Выбрать' })
+const props = withDefaults(defineProps<{ label: string, options: SelectOption[], disabled?: boolean, placeholder?: string }>(), { placeholder: 'Выбрать' })
 const model = defineModel<string>({ required: true })
 const id = useId()
 const listId = `${id}-list`
 const root = ref<HTMLElement>()
-const trigger = ref<HTMLButtonElement>()
-const popup = ref<HTMLElement>()
+const triggerView = ref<InstanceType<typeof SelectTrigger>>()
+const popupView = ref<InstanceType<typeof SelectMenu>>()
+const trigger = computed(() => triggerView.value?.element)
+const popup = computed(() => popupView.value?.element)
 const open = ref(false)
 const active = ref(-1)
 const floating = ref(false)
@@ -29,33 +27,43 @@ function lastEnabled() {
     if (!props.options[i]?.disabled)
       return i
   }
+
   return -1
 }
 
 function initialIndex(last = false) {
   const current = props.options.findIndex(option => option.value === model.value && !option.disabled)
+
   if (current >= 0)
     return current
+
   return last ? lastEnabled() : props.options.findIndex(option => !option.disabled)
 }
 
 function position() {
   const menu = popup.value
   const button = trigger.value
+
   if (!menu || !button)
     return
+
   const rect = button.getBoundingClientRect()
+
   if (rect.bottom < 0 || rect.top > window.innerHeight) {
     close()
+
     return
   }
+
   const below = window.innerHeight - rect.bottom - 14
   const top = rect.top - 14
   above.value = below < Math.min(260, top) && top > below
   const maxHeight = Math.max(64, Math.min(280, above.value ? top : below))
   menu.style.maxHeight = `${maxHeight}px`
+
   if (!floating.value)
     return
+
   menu.style.width = `${rect.width}px`
   menu.style.left = `${rect.left}px`
   menu.style.top = `${above.value ? Math.max(6, rect.top - 6 - menu.offsetHeight) : rect.bottom + 6}px`
@@ -64,10 +72,13 @@ function position() {
 function scrollActive() {
   const menu = popup.value
   const item = activeId.value ? document.getElementById(activeId.value) : null
+
   if (!menu || !item)
     return
+
   const bounds = menu.getBoundingClientRect()
   const row = item.getBoundingClientRect()
+
   if (row.bottom > bounds.bottom)
     menu.scrollTop += row.bottom - bounds.bottom
   else if (row.top < bounds.top)
@@ -91,14 +102,28 @@ function onEscape(event: KeyboardEvent) {
 function close() {
   if (!open.value)
     return
+
   if (floating.value && popup.value?.matches(':popover-open'))
     popup.value.hidePopover()
+
   open.value = false
   floating.value = false
-  document.removeEventListener('pointerdown', onOutside, true)
-  document.removeEventListener('keydown', onEscape, true)
+  document.removeEventListener(
+    'pointerdown',
+    onOutside,
+    true,
+  )
+  document.removeEventListener(
+    'keydown',
+    onEscape,
+    true,
+  )
   window.removeEventListener('resize', position)
-  window.removeEventListener('scroll', position, true)
+  window.removeEventListener(
+    'scroll',
+    position,
+    true,
+  )
   clearTimeout(typingTimer)
   typeahead = ''
 }
@@ -106,29 +131,47 @@ function close() {
 async function show(last = false) {
   if (open.value || props.disabled)
     return
+
   trigger.value?.focus({ preventScroll: true })
   active.value = initialIndex(last)
   open.value = true
   await nextTick()
   const menu = popup.value
+
   if (!open.value || !menu)
     return
+
   if (typeof menu.showPopover === 'function') {
     floating.value = true
     menu.showPopover()
   }
+
   position()
   scrollActive()
-  document.addEventListener('pointerdown', onOutside, true)
-  document.addEventListener('keydown', onEscape, true)
+  document.addEventListener(
+    'pointerdown',
+    onOutside,
+    true,
+  )
+  document.addEventListener(
+    'keydown',
+    onEscape,
+    true,
+  )
   window.addEventListener('resize', position)
-  window.addEventListener('scroll', position, true)
+  window.addEventListener(
+    'scroll',
+    position,
+    true,
+  )
 }
 
 function choose(index: number) {
   const option = props.options[index]
+
   if (!option || option.disabled)
     return
+
   model.value = option.value
   close()
   trigger.value?.focus()
@@ -136,13 +179,17 @@ function choose(index: number) {
 
 function move(direction: number) {
   const count = props.options.length
+
   if (!count)
     return
+
   for (let step = 1; step <= count; step++) {
     const index = (active.value + direction * step + count * 2) % count
+
     if (!props.options[index]?.disabled) {
       active.value = index
       scrollActive()
+
       return
     }
   }
@@ -155,6 +202,7 @@ function search(key: string) {
     typeahead = ''
   }, 600)
   const index = props.options.findIndex(option => !option.disabled && option.label.toLocaleLowerCase().startsWith(typeahead))
+
   if (index >= 0) {
     active.value = index
     scrollActive()
@@ -191,12 +239,16 @@ function canSearch(event: KeyboardEvent) {
 function onKeydown(event: KeyboardEvent) {
   if (!open.value)
     return
+
   const action = keyActions[event.key]
+
   if (action) {
     if (event.key !== 'Tab')
       event.preventDefault()
+
     if (event.key === 'Escape')
       event.stopPropagation()
+
     action()
   }
   else if (canSearch(event)) {
@@ -229,70 +281,34 @@ onBeforeUnmount(close)
       ref="root"
       class="hui-select-wrap"
     >
-      <button
+      <select-trigger
         v-bind="$attrs"
         :id="id"
-        ref="trigger"
-        type="button"
-        role="combobox"
-        class="hui-select"
-        :disabled="disabled"
-        :aria-labelledby="`${id}-label`"
-        :aria-expanded="open"
-        :aria-controls="open ? listId : undefined"
-        :aria-activedescendant="activeId"
-        aria-haspopup="listbox"
+        ref="triggerView"
+        :label-id="`${id}-label`"
+        :list-id="listId"
+        :open="open"
+        :active-id="activeId"
+        :selected-label="selected?.label"
+        :placeholder="placeholder"
+        :disabled="!!disabled"
         @click="toggle"
         @keydown="onClosedKeydown"
         @blur="close"
-      >
-        <span
-          class="hui-select__value"
-          :class="{ 'is-placeholder': !selected }"
-        >{{ selected?.label ?? placeholder }}</span>
-        <h-icon
-          class="hui-select__chevron"
-          name="chevron-down"
-          :size="16"
-        />
-      </button>
-      <div
+      />
+      <select-menu
         v-if="open"
         :id="listId"
-        ref="popup"
-        role="listbox"
-        popover="manual"
-        :aria-labelledby="`${id}-label`"
-        class="hui-select__menu"
-        :class="{ 'is-floating': floating, 'is-above': above }"
-        @mousedown.prevent
-      >
-        <div
-          v-for="(option, i) in options"
-          :id="`${listId}-${i}`"
-          :key="option.value"
-          class="hui-select__option"
-          :class="{ 'is-active': active === i }"
-          role="option"
-          :aria-selected="model === option.value"
-          :aria-disabled="option.disabled || undefined"
-          @pointermove="!option.disabled && (active = i)"
-          @click="choose(i)"
-        >
-          <span>{{ option.label }}</span>
-          <h-icon
-            v-if="model === option.value"
-            name="check"
-            :size="16"
-          />
-        </div>
-        <div
-          v-if="!options.length"
-          class="hui-select__empty"
-        >
-          Нет вариантов
-        </div>
-      </div>
+        ref="popupView"
+        :label-id="`${id}-label`"
+        :options="options"
+        :selected-value="model"
+        :active="active"
+        :floating="floating"
+        :above="above"
+        @activate="active = $event"
+        @choose="choose"
+      />
     </div>
   </div>
 </template>

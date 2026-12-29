@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { DialogEntry } from '~/components/00.shared/stores/dialog'
-import { provide, toValue } from 'vue'
 import { useDialogStore } from '~/components/00.shared/stores/dialog'
 import { durationMs } from '../../../../motion/timing'
 import { modalCloseKey } from '../model/context'
@@ -24,9 +23,12 @@ provide(modalCloseKey, close)
 
 function outside(event: PointerEvent | MouseEvent) {
   const el = dialog.value
+
   if (!el || event.target !== el)
     return false
+
   const rect = el.getBoundingClientRect()
+
   return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
 }
 
@@ -38,13 +40,20 @@ function onPointerDown(event: PointerEvent) {
 function onBackdrop(event: MouseEvent) {
   if (pressedOutside && outside(event) && props.entry.options.closeOnOverlayClick && store.dialogs.value.at(-1)?.id === props.entry.id)
     close()
+
   pressedOutside = false
 }
 
 onMounted(() => {
-  window.addEventListener('pointerdown', onPointerDown, true)
+  window.addEventListener(
+    'pointerdown',
+    onPointerDown,
+    true,
+  )
+
   if (dialog.value && content.value) {
     dialog.value.showModal()
+
     if (props.entry.options.height === 'auto') {
       sizing = createDialogResize(dialog.value, content.value)
       sizing.resize()
@@ -55,24 +64,35 @@ onMounted(() => {
 function finishClose() {
   if (!props.closing || !dialog.value?.open)
     return
+
   clearTimeout(exitTimer)
   dialog.value.close()
   emit('closed', props.entry.id)
 }
 
-watch(() => props.closing, (closing) => {
-  if (!closing)
-    return
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches)
-    finishClose()
-  else
-    exitTimer = setTimeout(finishClose, durationMs('--hui-duration', 180) + 80)
-}, { flush: 'post' })
+watch(
+  () => props.closing,
+  (closing) => {
+    if (!closing)
+      return
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+      finishClose()
+    else
+      exitTimer = setTimeout(finishClose, durationMs('--hui-duration', 180) + 80)
+  },
+  { flush: 'post' },
+)
 
 onBeforeUnmount(() => {
-  window.removeEventListener('pointerdown', onPointerDown, true)
+  window.removeEventListener(
+    'pointerdown',
+    onPointerDown,
+    true,
+  )
   clearTimeout(exitTimer)
   sizing?.destroy()
+
   if (dialog.value?.open)
     dialog.value.close()
 })

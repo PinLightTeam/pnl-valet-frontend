@@ -63,6 +63,7 @@ it('stores exact kopecks and validates input', () => {
   expect(cents('1 234,56')).toBe(123456)
   expect(cents('-0.01')).toBe(-1)
   expect(money(1000000)).toBe('10 000 ₽')
+
   for (const raw of ['1.234', '1e6', '-', ''])
     expect(() => cents(raw)).toThrow()
 })
@@ -89,6 +90,7 @@ it('enforces refund, date, category and account links', () => {
   s.operations.push(refund)
   expect(spent(refund) + spent(purchase)).toBe(0)
   expect(validate(s)).toEqual(s)
+
   for (const patch of [
     { refund: 'missing' },
     { category: '0' },
@@ -115,10 +117,18 @@ it('reserves savings across goals without touching balance', () => {
   }
   s.goals = [g, { ...g, id: '2', entries: [{ amount: 4200000, date }] }]
   expect(free(s, savings)).toBe(9000000)
-  allocate(s, g, 1000000)
+  allocate(
+    s,
+    g,
+    1000000,
+  )
   expect(free(s, savings)).toBe(8000000)
   expect(balance(validate(s), savings)).toBe(20000000)
-  expect(() => allocate(s, g, 8000001)).toThrow()
+  expect(() => allocate(
+    s,
+    g,
+    8000001,
+  )).toThrow()
 })
 it('updates the same income plan within available income', () => {
   const s = fixture()
@@ -140,9 +150,11 @@ it('commits only valid snapshots, rejects stale tabs and rolls back invalid rest
   expect(await repo.load()).toEqual(empty())
   const first = await repo.save(fixture(), 0)
   await expect(repo.save(empty(), 0)).rejects.toThrow()
-  await expect(
-    repo.save({ ...empty(), operations: [transfer] }, 1, true),
-  ).rejects.toThrow()
+  await expect(repo.save(
+    { ...empty(), operations: [transfer] },
+    1,
+    true,
+  )).rejects.toThrow()
   expect(await repo.load()).toEqual(first)
   const restored = await repo.save(
     validate(JSON.parse(JSON.stringify(first))),
@@ -171,19 +183,32 @@ it('keeps identical CSV trips, flags overlaps and skips reimported rows', () => 
     format: 'ru',
     sign: 'normal',
   }
-  const result = prepare(lines, 'file', mapping, s)
+  const result = prepare(
+    lines,
+    'file',
+    mapping,
+    s,
+  )
   expect(result.issues).toHaveLength(2)
   expect(result.rows).toHaveLength(2)
+
   for (const row of result.rows) {
     expect(row.operation.name).toBe('Такси; А')
     s.operations.push({ ...row.operation, category: '3' })
   }
-  expect(prepare(lines, 'file', mapping, validate(s)).duplicates).toBe(2)
-  expect(
-    prepare(lines, 'other', mapping, s).rows.every(
-      r => r.possible && !r.selected,
-    ),
-  ).toBe(true)
+
+  expect(prepare(
+    lines,
+    'file',
+    mapping,
+    validate(s),
+  ).duplicates).toBe(2)
+  expect(prepare(
+    lines,
+    'other',
+    mapping,
+    s,
+  ).rows.every(r => r.possible && !r.selected)).toBe(true)
 })
 
 it('seeds an empty ledger with a complete two-level catalog and no transactions', () => {
@@ -199,7 +224,13 @@ it('upgrades a stored v1 snapshot atomically across tabs and after JSON restore'
   old.revision = 42
   old.categories = old.categories.filter(c => /^[0-7]$/.test(c.id))
   const food = old.categories.find(c => c.id === '0')!
-  old.categories.push({ ...food, id: 'mine', parent: '0', name: 'РЕСТОРАНЫ', archived: true })
+  old.categories.push({
+    ...food,
+    id: 'mine',
+    parent: '0',
+    name: 'РЕСТОРАНЫ',
+    archived: true,
+  })
   old.operations.push({ ...purchase, id: 'mine-op', category: 'mine' })
   old.categories.find(c => c.id === '3')!.name = 'Личные расходы'
   old.categories.find(c => c.id === '4')!.parent = '5'
@@ -227,7 +258,11 @@ it('upgrades a stored v1 snapshot atomically across tabs and after JSON restore'
   expect(await repo.load()).toEqual(first)
   const saved = await repo.save(old, 42)
   expect(saved).toEqual({ ...first, revision: 43 })
-  const restored = await repo.save(validate(JSON.parse(json)), 43, true)
+  const restored = await repo.save(
+    validate(JSON.parse(json)),
+    43,
+    true,
+  )
   expect(restored).toEqual({ ...first, revision: 44 })
   await expect(repo.save(old, 43)).rejects.toThrow(/другой вкладке/)
   expect(await repo.load()).toEqual(restored)
@@ -238,8 +273,10 @@ it('suggests frequent and recent expenses only from active branches', () => {
   ledger.operations = ['3', '1', '2', '2'].map((category, id) => ({ ...purchase, id: String(id), category }))
   const ids = () => quickExpenses(ledger).map(c => c.id)
   expect(ids()).toEqual(['2', '3', '1'])
+
   for (const c of ledger.categories)
     c.archived = c.id === '0' || c.parent === '3'
+
   expect(ids()).not.toContain('2')
   expect(ids()).not.toContain('3')
   ledger.categories = []

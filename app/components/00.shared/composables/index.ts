@@ -12,6 +12,7 @@ export function choices(list: { id: string, name: string }[]) {
 export function title(id: string) {
   const list = book.value.categories
   const c = list.find(v => v.id === id)
+
   return (
     (c?.parent ? `${list.find(v => v.id === c.parent)?.name} / ` : '')
     + (c?.name ?? '')
@@ -32,6 +33,7 @@ export function useEditor() {
     if (await save(change, revision))
       open.value = false
   }
+
   return { open, start, submit }
 }
 export function usePeriod() {
@@ -39,14 +41,12 @@ export function usePeriod() {
   const from = ref('')
   const until = ref('')
   const rows = computed(() =>
-    sorted.value.filter(
-      o =>
-        (!account.value
-          || o.account === account.value
-          || o.to === account.value)
-        && o.date >= from.value
-        && (!until.value || o.date < until.value),
-    ),
-  )
+    sorted.value.filter(o =>
+      (!account.value
+        || o.account === account.value
+        || o.to === account.value)
+      && o.date >= from.value
+      && (!until.value || o.date < until.value)))
+
   return { account, from, until, rows }
 }

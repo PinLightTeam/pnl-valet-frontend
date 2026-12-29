@@ -24,23 +24,36 @@ function serveGuest(req: IncomingMessage, res: ServerResponse) {
     'Content-Type': 'application/json',
     'Cache-Control': 'no-store',
     'Set-Cookie': `testGuest=${guest}; Path=/api; HttpOnly; SameSite=Lax`,
-  }).end(JSON.stringify([{ id: guest, name: 'Основной', type: 'debit', currency: 'RUB', balance: 100, is_primary: true }]))
+  }).end(JSON.stringify([{
+    id: guest,
+    name: 'Основной',
+    type: 'debit',
+    currency: 'RUB',
+    balance: 100,
+    is_primary: true,
+  }]))
 }
 
 async function serve(root: string) {
   const server = createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname)
+
       if (pathname === '/api/accounts' && req.method === 'GET')
         return serveGuest(req, res)
+
       const relative = pathname.endsWith('/') ? `${pathname}index.html` : pathname
       let file = resolve(root, `.${relative}`)
+
       if (!file.startsWith(root + sep)) {
         res.writeHead(403).end()
+
         return
       }
+
       if (!extname(file))
         file = resolve(file, 'index.html')
+
       const data = await readFile(file)
       res.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream' }).end(data)
     }
@@ -50,11 +63,17 @@ async function serve(root: string) {
   })
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject)
-    server.listen(0, '127.0.0.1', resolve)
+    server.listen(
+      0,
+      '127.0.0.1',
+      resolve,
+    )
   })
   const address = server.address()
+
   if (!address || typeof address === 'string')
     throw new Error('Could not start the browser test server')
+
   return { server, url: `http://127.0.0.1:${address.port}/` }
 }
 
@@ -68,10 +87,13 @@ function close(server: Server) {
 export default async function setup(project: TestProject) {
   if (process.env.VALET_URL) {
     const url = new URL(process.env.VALET_URL)
+
     if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) || !['http:', 'https:'].includes(url.protocol))
       throw new Error('VALET_URL must point to a local test server')
+
     const local = url.href.endsWith('/') ? url.href : `${url.href}/`
     project.provide('browserUrls', { primary: local, secondary: local })
+
     return
   }
 
@@ -79,12 +101,18 @@ export default async function setup(project: TestProject) {
   // All browser checks use a same-origin mocked API, never the production wallet.
   env.WALLET_API_URL = 'https://wallet.example/api'
   delete env.VITEST
-  execFileSync('bun', ['run', 'generate'], { stdio: 'inherit', env })
+  execFileSync(
+    'bun',
+    ['run', 'generate'],
+    { stdio: 'inherit', env },
+  )
   const root = resolve(env.VERCEL === '1' ? '.vercel/output/static' : '.output/public')
   const primary = await serve(root)
+
   try {
     const secondary = await serve(root)
     project.provide('browserUrls', { primary: primary.url, secondary: secondary.url })
+
     return async () => {
       await Promise.all([close(primary.server), close(secondary.server)])
     }

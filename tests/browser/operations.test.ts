@@ -11,6 +11,7 @@ import { checkInputFill, checkNumericInput } from './input'
 async function checkWidths(page: Page, button: ClickButton) {
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 })
+
     for (const name of [
       'Мой план',
       'Настройки',
@@ -21,17 +22,13 @@ async function checkWidths(page: Page, button: ClickButton) {
     ]) {
       await button(name)
       await page.getByRole('heading', { name, exact: true }).waitFor()
-      assert(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        `${name} ${width}`,
-      )
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} ${width}`)
     }
   }
 }
 it.each(browsers)('$name: accounts, operations, analytics, import and home', async ({ engine }) => {
   const browser = await launchBrowser(engine)
+
   try {
     const page = await browser.newPage({
       timezoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -57,6 +54,7 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
     async function fillName(type: string, name: string) {
       if (type === 'Расход')
         await dialog.locator('summary').click()
+
       await dialog.getByLabel('Название').fill(name)
     }
     async function save() {
@@ -91,6 +89,7 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       const bread = page.getByRole('button', { name: /Хлеб/ })
       await bread.click()
       assert.equal(await field.locator('.hui-select__value').textContent(), 'Питание / Продукты')
+
       for (const width of [1440, 390, 320]) {
         await page.setViewportSize({ width, height: 800 })
         await field.click()
@@ -99,14 +98,18 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
         await page.waitForTimeout(250)
         assert(await picker.evaluate((el) => {
           const r = el.getBoundingClientRect()
+
           return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth
         }))
+
         if (process.env.SHOTS)
           await page.screenshot({ path: `/tmp/pnl-${engine.name()}-${width}.png` })
+
         await page.keyboard.press('Escape')
         await picker.waitFor({ state: 'hidden' })
         assert(await dialog.isVisible())
       }
+
       await page.setViewportSize({ width: 1440, height: 800 })
       await choose('Тип операции', 'Доход')
       assert.equal(await field.locator('.hui-select__value').textContent(), 'Выбрать')
@@ -141,6 +144,7 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       await search.press('Escape')
       await button('Закрыть', dialog)
     }
+
     try {
       await page.goto(inject('browserUrls').primary)
       await page.setViewportSize({ width: 390, height: 800 })
@@ -157,6 +161,7 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       await dialog.getByLabel('Начальный остаток').fill('0')
       await save()
       await button('Операции')
+
       for (const [type, name, value, category] of [
         ['Доход', 'Аванс', '5000', 'Зарплата'],
         ['Расход', 'Хлеб', '100.50', 'Питание / Продукты'],
@@ -167,6 +172,7 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
         await fillName(type, name)
         await dialog.getByLabel('Сумма').fill(value)
         await choose('Счёт', 'Карта')
+
         if (type === 'Перевод') {
           await choose('Куда', category)
         }
@@ -175,8 +181,10 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
           await pick(group, child)
           assert.equal(await field.locator('.hui-select__value').textContent(), category)
         }
+
         await save()
       }
+
       if (process.env.OFFLINE) {
         const manifestLink = page.locator('link[rel="manifest"]')
         await manifestLink.waitFor({ state: 'attached' })
@@ -185,16 +193,17 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
         const manifest = await page.request.get(new URL(href, page.url()).href)
         assert(manifest.ok())
         assert.equal((await manifest.json()).name, 'PnL Valet')
-        await page.waitForFunction(
-          () => navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'),
-        )
+        await page.waitForFunction(() => navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'))
         await page.context().setOffline(true)
       }
+
       await page.reload()
       await page.getByText('Найдено · 3').waitFor()
       await button('Счета')
+
       for (const amount of ['14 899,50 ₽', '10 000 ₽'])
         await page.getByText(amount, { exact: true }).waitFor()
+
       await button('Обзор')
       await page.getByText('24 899,50 ₽', { exact: true }).waitFor()
       await button('Аналитика')
@@ -209,7 +218,9 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       const file = await downloaded
       const stream = await file.createReadStream()
       const chunks: Buffer[] = []
+
       for await (const chunk of stream) chunks.push(chunk)
+
       const buffer = Buffer.concat(chunks)
       assert.equal(JSON.parse(buffer.toString()).operations.length, 3)
       await button('Операции')
@@ -245,11 +256,9 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       const csv = {
         name: 'test.csv',
         mimeType: 'text/csv',
-        buffer: Buffer.from(
-          `Дата;Описание;Сумма\n${
-            new Date().toLocaleDateString('ru-RU')
-          };Такси;-600`,
-        ),
+        buffer: Buffer.from(`Дата;Описание;Сумма\n${
+          new Date().toLocaleDateString('ru-RU')
+        };Такси;-600`),
       }
       await button('Импорт CSV')
       await dialog.locator('input[type=file]').setInputFiles(csv)
@@ -263,7 +272,11 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       await dialog.getByText(/уже загружено 1/).waitFor()
       await button('Закрыть', dialog)
       await checkQuickExpense()
-      await checkHome(page, button, engine)
+      await checkHome(
+        page,
+        button,
+        engine,
+      )
       await page.locator('.transaction').first().click()
       await dialog.getByText('Изменить операцию').waitFor()
       await button('Закрыть', dialog)
@@ -273,13 +286,10 @@ it.each(browsers)('$name: accounts, operations, analytics, import and home', asy
       process.stdout.write(`${engine.name()} OK\n`)
     }
     catch (e) {
-      console.error(
-        errors,
-        await page
-          .locator('body')
-          .textContent()
-          .then(s => s?.slice(0, 500)),
-      )
+      console.error(errors, await page
+        .locator('body')
+        .textContent()
+        .then(s => s?.slice(0, 500)))
       throw e
     }
   }

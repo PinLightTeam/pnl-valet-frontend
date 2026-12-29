@@ -3,8 +3,18 @@ import { openModelDialog } from '~/components/00.shared/composables/useModelDial
 import { useOperationEditor } from './model'
 import OperationEditor from './ui/OperationEditor.vue'
 
-export function openOperationEditor(operation?: Operation, selected = '', onSaved = () => {}) {
+export function openOperationEditor(
+  operation?: Operation,
+  selected = '',
+  onSaved = () => {},
+) {
   const model = useOperationEditor(onSaved)
   model.edit(operation, selected)
-  return openModelDialog(OperationEditor, model, { title: operation ? 'Изменить операцию' : 'Новая операция' }, { onSaved })
+
+  return openModelDialog(
+    OperationEditor,
+    model,
+    { title: operation ? 'Изменить операцию' : 'Новая операция' },
+    { onSaved },
+  )
 }

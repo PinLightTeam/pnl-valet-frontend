@@ -5,6 +5,7 @@ import { browsers, launchBrowser } from './fixtures'
 
 it.skipIf(Boolean(process.env.VALET_URL)).each(browsers)('$name: guest account is optional and stays separate from local data', async ({ engine }) => {
   const browser = await launchBrowser(engine)
+
   try {
     const page = await browser.newPage()
     const origin = new URL(inject('browserUrls').primary).origin
@@ -12,6 +13,7 @@ it.skipIf(Boolean(process.env.VALET_URL)).each(browsers)('$name: guest account i
     page.on('request', (request) => {
       if (new URL(request.url()).pathname !== '/api/accounts')
         return
+
       calls++
       assert.equal(request.method(), 'GET')
       assert.equal(request.postData(), null)
@@ -23,7 +25,11 @@ it.skipIf(Boolean(process.env.VALET_URL)).each(browsers)('$name: guest account i
     assert.equal(calls, 0)
     await card.getByRole('button', { name: 'Подключить аккаунт' }).click()
     await card.getByText('Гостевой аккаунт', { exact: true }).or(card.getByRole('alert')).waitFor()
-    assert.equal(await card.getByRole('alert').count(), 0, await card.textContent() ?? undefined)
+    assert.equal(
+      await card.getByRole('alert').count(),
+      0,
+      await card.textContent() ?? undefined,
+    )
     await card.getByText('Подключение подтверждено. Счетов на сервере: 1.').waitFor()
     assert.equal(calls, 2)
     await page.reload()
@@ -31,7 +37,11 @@ it.skipIf(Boolean(process.env.VALET_URL)).each(browsers)('$name: guest account i
     assert.equal(calls, 2)
     await card.getByRole('button', { name: 'Проверить аккаунт' }).click()
     await card.getByText('Гостевой аккаунт', { exact: true }).or(card.getByRole('alert')).waitFor()
-    assert.equal(await card.getByRole('alert').count(), 0, await card.textContent() ?? undefined)
+    assert.equal(
+      await card.getByRole('alert').count(),
+      0,
+      await card.textContent() ?? undefined,
+    )
     assert.equal(calls, 4)
     await page.setViewportSize({ width: 320, height: 800 })
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

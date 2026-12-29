@@ -1,4 +1,3 @@
-import { onMounted, ref } from 'vue'
 import { useApi } from '~/components/00.shared/composables/useApi'
 import { walletApi } from '~/components/00.shared/services/wallet'
 
@@ -24,9 +23,11 @@ export function useAccountSync() {
   async function connect() {
     if (busy.value)
       return
+
     busy.value = true
     verified.value = false
     error.value = ''
+
     try {
       const result = await api.verifyGuest(primaryId.value || undefined)
       localStorage.setItem(storageKey, result.primaryId)
@@ -47,6 +48,7 @@ export function useAccountSync() {
   function disconnect() {
     if (busy.value)
       return
+
     try {
       localStorage.removeItem(storageKey)
       primaryId.value = ''
@@ -59,5 +61,13 @@ export function useAccountSync() {
     }
   }
 
-  return { primaryId, verified, count, busy, error, connect, disconnect }
+  return {
+    primaryId,
+    verified,
+    count,
+    busy,
+    error,
+    connect,
+    disconnect,
+  }
 }

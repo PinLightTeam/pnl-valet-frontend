@@ -1,9 +1,6 @@
 import { durationMs } from '../../../../motion/timing'
 
-export function createDialogResize(
-  dialog: HTMLDialogElement,
-  content: HTMLElement,
-) {
+export function createDialogResize(dialog: HTMLDialogElement, content: HTMLElement) {
   let animation: Animation | undefined
   let naturalHeight = 0
 
@@ -30,27 +27,29 @@ export function createDialogResize(
   function resize() {
     if (!dialog.open || !dialog.offsetWidth)
       return
+
     const nextHeight = measure()
+
     if (!nextHeight || nextHeight === naturalHeight)
       return
+
     const from = dialog.offsetHeight
     const first = naturalHeight === 0
     naturalHeight = nextHeight
     animation?.cancel()
     dialog.style.height = `${nextHeight}px`
     const to = dialog.offsetHeight
+
     if (first || Math.abs(from - to) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches)
       return
-    animation = dialog.animate(
-      [
-        { height: `${from}px` },
-        { height: `${to}px` },
-      ],
-      {
-        duration: durationMs('--hui-layout-duration', 260),
-        easing: 'cubic-bezier(0.2, 0, 0, 1)',
-      },
-    )
+
+    animation = dialog.animate([
+      { height: `${from}px` },
+      { height: `${to}px` },
+    ], {
+      duration: durationMs('--hui-layout-duration', 260),
+      easing: 'cubic-bezier(0.2, 0, 0, 1)',
+    })
   }
 
   const observer = new ResizeObserver(resize)

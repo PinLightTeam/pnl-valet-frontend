@@ -7,7 +7,11 @@ export interface Repository {
   save: (next: Ledger, expected: number, backup?: boolean) => Promise<Ledger>
 }
 export function localRepository(factory?: IDBFactory): Repository {
-  function run(next?: Ledger, expected?: number, backup = false) {
+  function run(
+    next?: Ledger,
+    expected?: number,
+    backup = false,
+  ) {
     return new Promise<Ledger>((resolve, reject) => {
       const open = (factory ?? indexedDB).open('pnl-valet', 1)
       open.onupgradeneeded = () => open.result.createObjectStore('ledger')
@@ -19,8 +23,10 @@ export function localRepository(factory?: IDBFactory): Repository {
       }
       open.onsuccess = () => {
         const db = open.result
+
         if (blocked)
           return db.close()
+
         db.onversionchange = () => db.close()
         const tx = db.transaction('ledger', 'readwrite')
         const store = tx.objectStore('ledger')
@@ -31,24 +37,28 @@ export function localRepository(factory?: IDBFactory): Repository {
         req.onsuccess = () => {
           try {
             result = validate(req.result === undefined ? empty() : req.result)
+
             if (!next) {
               const count = result.categories.length
               extendCatalog(result.categories, result.categoryTombstones?.ids)
+
               if (result.categories.length !== count) {
                 store.put({
                   ...req.result,
                   categories: [...req.result.categories, ...result.categories.slice(count)],
                 }, 'current')
               }
+
               return
             }
+
             if (expected !== result.revision) {
-              throw new Error(
-                'Данные изменены в другой вкладке. Обновите страницу.',
-              )
+              throw new Error('Данные изменены в другой вкладке. Обновите страницу.')
             }
+
             if (backup)
               store.put(result, 'beforeRestore')
+
             result = validate({ ...next, revision: result.revision + 1 })
             extendCatalog(result.categories, result.categoryTombstones?.ids)
             store.put(result, 'current')
@@ -62,5 +72,6 @@ export function localRepository(factory?: IDBFactory): Repository {
       }
     })
   }
+
   return { load: () => run(), save: run }
 }

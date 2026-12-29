@@ -18,16 +18,21 @@ export function useCategories() {
   const inside = ref(false)
   const groups = computed(() => {
     const children = new Map<string, Category[]>()
+
     for (const c of book.value.categories) {
       if (!c.parent)
         continue
+
       if (!children.has(c.parent))
         children.set(c.parent, [])
+
       children.get(c.parent)!.push(c)
     }
+
     return book.value.categories.filter(c => !c.parent).map((root) => {
       const items = children.get(root.id) ?? []
       const matches = search.value ? items.filter(c => normalize(c.name).includes(search.value)) : []
+
       return { root, items, matches, icon: categoryIcons.get(root.id) ?? 'folder' }
     }).filter(({ root, matches }) => search.value
       ? normalize(root.name).includes(search.value) || matches.length
@@ -38,8 +43,10 @@ export function useCategories() {
   const visibleChildren = computed(() => {
     if (!current.value)
       return []
+
     const { items, matches } = current.value
     const first = new Set(matches)
+
     return matches.length ? [...matches, ...items.filter(c => !first.has(c))] : items
   })
 
@@ -57,7 +64,12 @@ export function useCategories() {
 
   async function remove(destination: string) {
     const { source } = removal.value!
-    await submit(s => removeCategory(s, source.id, destination))
+    await submit(s => removeCategory(
+      s,
+      source.id,
+      destination,
+    ))
+
     if (!open.value && !source.parent)
       inside.value = false
   }
@@ -80,15 +92,21 @@ export function useCategories() {
 
   async function save(toggleArchive = false) {
     const c = { ...draft.value! }
+
     if (toggleArchive)
       c.archived = !c.archived
+
     await submit(s => put(s.categories, c))
+
     if (open.value)
       return
+
     type.value = c.type
     selected.value = c.parent || c.id
+
     if (!groups.value.some(g => g.root.id === selected.value))
       query.value = ''
+
     inside.value = true
   }
 

@@ -8,11 +8,9 @@ export const ready = ref(false)
 export const busy = ref(false)
 export const error = ref('')
 export const active = computed(() =>
-  book.value.accounts.filter(a => !a.archived),
-)
+  book.value.accounts.filter(a => !a.archived))
 export const sorted = computed(() =>
-  book.value.operations.toSorted((a, b) => b.date.localeCompare(a.date)),
-)
+  book.value.operations.toSorted((a, b) => b.date.localeCompare(a.date)))
 export function describe(e: unknown) {
   return e instanceof Error && !(e instanceof DOMException)
     ? e.message
@@ -21,10 +19,13 @@ export function describe(e: unknown) {
 let channel: BroadcastChannel | undefined
 export async function load() {
   error.value = ''
+
   try {
     const data = await repo.load()
+
     if (data.revision >= book.value.revision)
       book.value = data
+
     ready.value = true
   }
   catch (e) {
@@ -34,8 +35,10 @@ export async function load() {
 export function connect() {
   if (typeof BroadcastChannel === 'undefined')
     return
+
   channel = new BroadcastChannel('pnl-valet')
   channel.onmessage = () => load()
+
   return () => channel?.close()
 }
 export async function save(
@@ -45,17 +48,25 @@ export async function save(
 ) {
   if (busy.value)
     return false
+
   busy.value = true
   error.value = ''
+
   try {
     const draft = structuredClone(book.value)
     change(draft)
-    book.value = await repo.save(draft, expected, backup)
+    book.value = await repo.save(
+      draft,
+      expected,
+      backup,
+    )
     channel?.postMessage('refresh')
+
     return true
   }
   catch (e) {
     error.value = describe(e)
+
     return false
   }
   finally {

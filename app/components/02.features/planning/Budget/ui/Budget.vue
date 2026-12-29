@@ -9,7 +9,11 @@ function edit() {
   model.select(income.value[0]!.id)
   model.confirming.value = false
   model.start()
-  openModelDialog(BudgetDialog, model, { title: 'Распределить доход' })
+  openModelDialog(
+    BudgetDialog,
+    model,
+    { title: 'Распределить доход' },
+  )
 }
 </script>
 

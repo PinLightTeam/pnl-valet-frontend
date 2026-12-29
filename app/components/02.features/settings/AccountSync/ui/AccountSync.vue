@@ -2,7 +2,15 @@
 import { useAccountSync } from '../model'
 
 const config = useRuntimeConfig().public
-const { primaryId, verified, count, busy, error, connect, disconnect } = useAccountSync()
+const {
+  primaryId,
+  verified,
+  count,
+  busy,
+  error,
+  connect,
+  disconnect,
+} = useAccountSync()
 </script>
 
 <template>

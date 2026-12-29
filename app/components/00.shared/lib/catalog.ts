@@ -236,7 +236,13 @@ export const categoryIcons = new Map([...expenses, ...incomes].map(([id, icon]) 
 
 function expand(groups: Group[], type: Category['type']) {
   return groups.flatMap(([id, , name, children]) => [
-    { id, name, parent: '', type, archived: false },
+    {
+      id,
+      name,
+      parent: '',
+      type,
+      archived: false,
+    },
     ...Object.entries(children).map(([key, name]) => ({
       id: key === '1' || key === '2' ? key : `default.${id}.${key}`,
       name,
@@ -258,24 +264,33 @@ export function extendCatalog(list: Category[], deletedIds: string[] = []) {
   const deleted = new Set(deletedIds)
   const ids = new Map(list.map(c => [c.id, c]))
   const roots = new Set<string>()
+
   for (const item of defaults) {
     if (deleted.has(item.id))
       continue
+
     if (item.parent && !roots.has(item.parent))
       continue
+
     const current = ids.get(item.id)
+
     if (current) {
       if (sameRoot(current, item))
         roots.add(item.id)
+
       continue
     }
+
     if (list.some(c => c.type === item.type && c.parent === item.parent && normalize(c.name) === normalize(item.name)))
       continue
+
     const added = { ...item }
     list.push(added)
     ids.set(item.id, added)
+
     if (!item.parent)
       roots.add(item.id)
   }
+
   return list
 }

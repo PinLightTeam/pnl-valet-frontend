@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { openModelDialog } from '~/components/00.shared/composables/useModelDialog'
 import { useBackup } from '../model'
 import BackupDialog from './BackupDialog.vue'
@@ -9,8 +8,14 @@ const model = useBackup()
 const { fileName, previewError, download } = model
 async function preview(event: Event) {
   await model.preview(event)
-  if (model.open.value)
-    openModelDialog(BackupDialog, model, { title: 'Заменить все данные?' })
+
+  if (model.open.value) {
+    openModelDialog(
+      BackupDialog,
+      model,
+      { title: 'Заменить все данные?' },
+    )
+  }
 }
 </script>
 

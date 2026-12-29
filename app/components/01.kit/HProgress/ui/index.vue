@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-
-const props = defineProps<{ value: number, label: string, tone?: 'accent' | 'success' }>()
+const props = defineProps<{
+  value: number
+  label: string
+  tone?: 'accent' | 'success'
+}>()
 const percentage = computed(() => Math.min(100, Math.max(0, Number.isFinite(props.value) ? props.value : 0)))
 </script>
 

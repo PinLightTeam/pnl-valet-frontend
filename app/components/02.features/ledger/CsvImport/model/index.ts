@@ -1,4 +1,3 @@
-import { computed, ref, shallowRef } from 'vue'
 import { useEditor } from '~/components/00.shared/composables'
 import { active, book, describe, error } from '~/components/00.shared/stores'
 import { fields, prepare } from './parser'
@@ -19,9 +18,7 @@ export function useCsv() {
   })
   const columns = computed(() => {
     try {
-      return fields(lines.value[0] ?? '', map.value.separator).map(
-        (label, i) => ({ label: `${i + 1} · ${label}`, value: String(i) }),
-      )
+      return fields(lines.value[0] ?? '', map.value.separator).map((label, i) => ({ label: `${i + 1} · ${label}`, value: String(i) }))
     }
     catch {
       return []
@@ -38,21 +35,27 @@ export function useCsv() {
   async function read(event: Event) {
     const input = event.target as HTMLInputElement
     const file = input.files?.[0]
+
     if (!file)
       return
+
     const token = ++sequence
     lines.value = []
     error.value = ''
+
     try {
       const data = await file.arrayBuffer()
       const digest = await crypto.subtle.digest('SHA-256', data)
+
       if (token !== sequence)
         return
+
       hash.value = Array.from(new Uint8Array(digest), b =>
         b.toString(16).padStart(2, '0')).join('')
       lines.value = new TextDecoder('utf-8', { fatal: true })
         .decode(data)
         .split(/\r?\n/)
+
       if (lines.value.length < 2)
         error.value = 'Нет строк после заголовка'
     }
@@ -62,25 +65,31 @@ export function useCsv() {
   }
   function inspect() {
     error.value = ''
+
     try {
-      preview.value = prepare(lines.value, hash.value, map.value, book.value)
+      preview.value = prepare(
+        lines.value,
+        hash.value,
+        map.value,
+        book.value,
+      )
     }
     catch (e) {
       error.value = describe(e)
     }
   }
-  const selected = computed(
-    () =>
-      preview.value?.rows
-        .filter(row => row.selected)
-        .map(row => row.operation) ?? [],
-  )
+  const selected = computed(() =>
+    preview.value?.rows
+      .filter(row => row.selected)
+      .map(row => row.operation) ?? [])
   async function commit() {
     await submit((s) => {
       s.operations = [...selected.value, ...s.operations]
     })
+
     return !open.value
   }
+
   return {
     map,
     open,

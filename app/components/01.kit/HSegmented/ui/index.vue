@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-
-const props = defineProps<{ label: string, options: { label: string, value: string }[] }>()
+const props = defineProps<{
+  label: string
+  options: {
+    label: string
+    value: string
+  }[]
+}>()
 const model = defineModel<string>({ required: true })
 const index = computed(() => props.options.findIndex(option => option.value === model.value))
 </script>

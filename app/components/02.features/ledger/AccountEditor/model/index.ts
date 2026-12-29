@@ -1,5 +1,4 @@
 import type { Account } from '~/components/00.shared/lib'
-import { ref } from 'vue'
 import { useEditor } from '~/components/00.shared/composables'
 import {
   cents,
@@ -32,8 +31,10 @@ export function useAccountEditor() {
           archived: false,
         }
     opening.value = decimal(a?.opening ?? null)
+
     if (a?.kind === 'credit')
       opening.value = decimal(a.opening === null ? null : -a.opening)
+
     limit.value = decimal(a?.limit ?? null)
     confirming.value = false
     start()
@@ -57,5 +58,21 @@ export function useAccountEditor() {
     })
   }
 
-  return { draft, opening, limit, editing, confirming, edit, commit, remove, open, submit, options, kinds, today, busy, error }
+  return {
+    draft,
+    opening,
+    limit,
+    editing,
+    confirming,
+    edit,
+    commit,
+    remove,
+    open,
+    submit,
+    options,
+    kinds,
+    today,
+    busy,
+    error,
+  }
 }

@@ -6,6 +6,7 @@ export async function checkInputFill(input: Locator, page: Page) {
   await page.waitForTimeout(300)
   const focus = await input.evaluate((el) => {
     const { outlineStyle, borderColor, borderWidth } = getComputedStyle(el)
+
     return { outlineStyle, borderColor, borderWidth }
   })
   assert.equal(focus.outlineStyle, 'none')
@@ -46,6 +47,7 @@ export async function checkNumericInput(input: Locator, page: Page) {
   await input.fill('')
   const overlay = input.locator('..').locator('.hui-input-typing')
   const originalColor = await input.evaluate(el => getComputedStyle(el).color)
+
   for (const [digit, expected] of [['1', '1'], ['2', '12'], ['3', '123'], ['4', '1 234'], ['5', '12 345']] as const) {
     await page.keyboard.insertText(digit)
     await overlay.waitFor({ state: 'visible' })
@@ -56,8 +58,10 @@ export async function checkNumericInput(input: Locator, page: Page) {
     const offset = await input.evaluate((el) => {
       const css = getComputedStyle(el)
       const layer = el.parentElement?.querySelector('.hui-input-typing')
+
       if (!layer)
         return Infinity
+
       return Number.parseFloat(getComputedStyle(layer).left)
         - Number.parseFloat(css.borderLeftWidth) - Number.parseFloat(css.paddingLeft)
     })
@@ -65,6 +69,7 @@ export async function checkNumericInput(input: Locator, page: Page) {
     assert.equal(await input.evaluate(el => getComputedStyle(el).color), originalColor)
     assert.equal(await input.evaluate(el => getComputedStyle(el).webkitTextFillColor), 'rgba(0, 0, 0, 0)')
   }
+
   await overlay.waitFor({ state: 'hidden' })
   // The animation layer must hand off to already-opaque text, not to a color transition.
   assert.equal(await input.evaluate(el => getComputedStyle(el).webkitTextFillColor), originalColor)
@@ -72,8 +77,10 @@ export async function checkNumericInput(input: Locator, page: Page) {
   await input.press('End')
   await page.keyboard.insertText('9')
   assert.equal(await input.inputValue(), '999 999 999')
+
   for (const character of [',', '9', '9', '9'])
     await page.keyboard.insertText(character)
+
   assert.equal(await input.inputValue(), '999 999 999,99')
   await input.fill('1000000000')
   assert.equal(await input.inputValue(), '999 999 999,99')

@@ -22,15 +22,19 @@ export function useAmountMotion(value: () => number | null, masked: () => boolea
 
   function animate() {
     const target = value()
+
     if (masked() || target === null || media?.matches) {
       snap()
+
       return
     }
 
     const from = displayed.value ?? 0
     cancel()
+
     if (from === target) {
       snap()
+
       return
     }
 
@@ -43,7 +47,12 @@ export function useAmountMotion(value: () => number | null, masked: () => boolea
 
     function step(now: number) {
       const progress = Math.min(1, (now - start) / duration)
-      displayed.value = interpolateAmount(from, target!, progress)
+      displayed.value = interpolateAmount(
+        from,
+        target!,
+        progress,
+      )
+
       if (progress < 1)
         frame = requestAnimationFrame(step)
       else
@@ -57,7 +66,11 @@ export function useAmountMotion(value: () => number | null, masked: () => boolea
     media.addEventListener('change', animate)
     animate()
   })
-  watch([value, masked], animate, { flush: 'sync' })
+  watch(
+    [value, masked],
+    animate,
+    { flush: 'sync' },
+  )
   onBeforeUnmount(() => {
     media?.removeEventListener('change', animate)
     cancel()

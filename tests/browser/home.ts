@@ -13,39 +13,60 @@ async function checkMobileHistory(page: Page) {
   assert(last.y + last.height <= cta.y, JSON.stringify({ last, cta }))
 }
 
-async function captureHome(page: Page, engine: BrowserType, theme: string, width: number, mobile: boolean) {
+async function captureHome(
+  page: Page,
+  engine: BrowserType,
+  theme: string,
+  width: number,
+  mobile: boolean,
+) {
   await page.waitForTimeout(350)
+
   if (mobile && width === 390) {
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.screenshot({ path: `/tmp/pnl-home-v2-${engine.name()}-${theme}-top.png` })
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   }
+
   await page.screenshot({ path: `/tmp/pnl-home-v2-${engine.name()}-${theme}-${width}.png`, fullPage: !mobile })
 }
 
-async function checkSectionLinks(page: Page, width: number, mobile: boolean) {
+async function checkSectionLinks(
+  page: Page,
+  width: number,
+  mobile: boolean,
+) {
   const links = page.locator('.section-head a')
   assert.equal(await links.count(), mobile ? 2 : 3)
   assert(await links.evaluateAll(elements => elements.every((link) => {
     const text = [...link.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
     const icon = link.querySelector('svg')
+
     if (!text || !icon)
       return false
+
     const range = document.createRange()
     range.selectNodeContents(text)
     const label = range.getBoundingClientRect()
     const arrow = icon.getBoundingClientRect()
+
     return arrow.left >= label.right - 1 && Math.abs(arrow.top + arrow.height / 2 - label.top - label.height / 2) <= 4
   })), `Section links must keep arrows on the same line at ${width}px`)
 }
 
-export async function checkHome(page: Page, button: ClickButton, engine: BrowserType) {
+export async function checkHome(
+  page: Page,
+  button: ClickButton,
+  engine: BrowserType,
+) {
   for (const theme of ['dark', 'light']) {
     if (theme === 'light') {
       await page.setViewportSize({ width: 1440, height: 800 })
       await button('Переключить тему')
     }
+
     await page.locator(`html[data-hui-theme="${theme}"]`).waitFor()
+
     for (const width of [1440, 561, 560, 390, 320]) {
       await page.setViewportSize({ width, height: 800 })
       const mobile = width <= 560
@@ -53,12 +74,25 @@ export async function checkHome(page: Page, button: ClickButton, engine: Browser
       assert.equal(await page.locator('.transaction').count(), 5)
       assert.equal(await page.locator('.overview-plan').count(), Number(!mobile))
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-      await checkSectionLinks(page, width, mobile)
+      await checkSectionLinks(
+        page,
+        width,
+        mobile,
+      )
 
       if (mobile)
         await checkMobileHistory(page)
-      if (process.env.SHOTS)
-        await captureHome(page, engine, theme, width, mobile)
+
+      if (process.env.SHOTS) {
+        await captureHome(
+          page,
+          engine,
+          theme,
+          width,
+          mobile,
+        )
+      }
+
       await page.evaluate(() => window.scrollTo(0, 0))
     }
   }

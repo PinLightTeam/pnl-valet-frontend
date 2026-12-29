@@ -1,4 +1,3 @@
-import { computed, ref } from 'vue'
 import { useEditor } from '~/components/00.shared/composables'
 import { decimal, money, spent } from '~/components/00.shared/lib'
 import { book, error, sorted } from '~/components/00.shared/stores'
@@ -20,20 +19,19 @@ export function useBudget() {
       string,
       { budget: number, reserve: number, actual: number }
     >()
+
     for (const p of book.value.plans) {
       const key = income.value.find(o => o.id === p.id)!.date.slice(0, 7)
       const row = result.get(key) ?? {
         budget: 0,
         reserve: 0,
-        actual: sorted.value.reduce(
-          (sum, o) => sum + (o.date.startsWith(key) ? spent(o) : 0),
-          0,
-        ),
+        actual: sorted.value.reduce((sum, o) => sum + (o.date.startsWith(key) ? spent(o) : 0), 0),
       }
       row.budget += p.budget
       row.reserve += p.reserve
       result.set(key, row)
     }
+
     return Array.from(result)
   })
   const confirming = ref(false)
@@ -43,5 +41,20 @@ export function useBudget() {
     })
   }
 
-  return { start, income, id, budget, reserve, select, months, confirming, remove, open, submit, error, book, money }
+  return {
+    start,
+    income,
+    id,
+    budget,
+    reserve,
+    select,
+    months,
+    confirming,
+    remove,
+    open,
+    submit,
+    error,
+    book,
+    money,
+  }
 }

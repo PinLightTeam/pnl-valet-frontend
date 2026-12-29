@@ -4,10 +4,24 @@ import { useCategories } from '../model'
 import CategoriesDialog from './CategoriesDialog.vue'
 
 const model = useCategories()
-const { options, type, query, search, groups, current, visibleChildren, select, inside } = model
+const {
+  options,
+  type,
+  query,
+  search,
+  groups,
+  current,
+  visibleChildren,
+  select,
+  inside,
+} = model
 function edit(...args: Parameters<typeof model.edit>) {
   model.edit(...args)
-  openModelDialog(CategoriesDialog, model, { title: () => model.removal.value ? 'Удаление категории' : 'Категория' })
+  openModelDialog(
+    CategoriesDialog,
+    model,
+    { title: () => model.removal.value ? 'Удаление категории' : 'Категория' },
+  )
 }
 </script>
 

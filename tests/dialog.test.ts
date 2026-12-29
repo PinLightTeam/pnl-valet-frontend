@@ -8,8 +8,16 @@ it('opens component dialogs in a reactive stack and closes the top first', () =>
   const store = createDialogStore()
   const closed = vi.fn()
   const title = ref('First')
-  const first = store.open(Content, { name: 'one' }, { title, onClose: () => closed('one') })
-  const second = store.open(Content, { name: 'two' }, { closeOnOverlayClick: false, onClose: () => closed('two') })
+  const first = store.open(
+    Content,
+    { name: 'one' },
+    { title, onClose: () => closed('one') },
+  )
+  const second = store.open(
+    Content,
+    { name: 'two' },
+    { closeOnOverlayClick: false, onClose: () => closed('two') },
+  )
   expect(store.hasDialogs.value).toBe(true)
   expect(store.dialogs.value.map(d => d.id)).toEqual([first, second])
   expect(store.dialogs.value[0]?.component).toBe(Content)

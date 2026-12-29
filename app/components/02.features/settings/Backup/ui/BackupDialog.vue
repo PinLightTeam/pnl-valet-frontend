@@ -2,7 +2,13 @@
 import type { useBackup } from '../model'
 
 const props = defineProps<{ model: ReturnType<typeof useBackup> }>()
-const { fileName, copy, restore, busy, error } = props.model
+const {
+  fileName,
+  copy,
+  restore,
+  busy,
+  error,
+} = props.model
 </script>
 
 <template>

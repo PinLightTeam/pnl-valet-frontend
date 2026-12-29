@@ -1,20 +1,23 @@
 <script setup lang="ts">
 import type { DialogEntry } from '~/components/00.shared/stores/dialog'
-import { shallowRef } from 'vue'
 import { useDialogStore } from '~/components/00.shared/stores/dialog'
 import Panel from './Panel.vue'
 
 const { dialogs, destroy } = useDialogStore()
 const rendered = shallowRef<{ entry: DialogEntry, closing: boolean }[]>([])
 
-watch(dialogs, (entries) => {
-  const ids = new Set(entries.map(entry => entry.id))
-  const existing = new Set(rendered.value.map(row => row.entry.id))
-  rendered.value = [
-    ...rendered.value.map(row => ({ ...row, closing: !ids.has(row.entry.id) })),
-    ...entries.filter(entry => !existing.has(entry.id)).map(entry => ({ entry, closing: false })),
-  ]
-}, { immediate: true, flush: 'sync' })
+watch(
+  dialogs,
+  (entries) => {
+    const ids = new Set(entries.map(entry => entry.id))
+    const existing = new Set(rendered.value.map(row => row.entry.id))
+    rendered.value = [
+      ...rendered.value.map(row => ({ ...row, closing: !ids.has(row.entry.id) })),
+      ...entries.filter(entry => !existing.has(entry.id)).map(entry => ({ entry, closing: false })),
+    ]
+  },
+  { immediate: true, flush: 'sync' },
+)
 
 function finish(id: number) {
   rendered.value = rendered.value.filter(row => row.entry.id !== id)
@@ -33,7 +36,11 @@ function syncScroll(locked: boolean) {
   }
 }
 
-watch(() => rendered.value.length > 0, syncScroll, { flush: 'post' })
+watch(
+  () => rendered.value.length > 0,
+  syncScroll,
+  { flush: 'post' },
+)
 watch(() => route.fullPath, destroy)
 onBeforeUnmount(() => {
   destroy()

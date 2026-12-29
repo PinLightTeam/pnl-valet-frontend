@@ -4,10 +4,21 @@ import { useGoals } from '../model'
 import GoalsDialog from './GoalsDialog.vue'
 
 const model = useGoals()
-const { savings, book, money, accountName, free, funded } = model
+const {
+  savings,
+  book,
+  money,
+  accountName,
+  free,
+  funded,
+} = model
 function edit(goal?: Parameters<typeof model.edit>[0]) {
   model.edit(goal)
-  openModelDialog(GoalsDialog, model, { title: () => model.draft.value?.target ? model.draft.value.name : 'Новая цель' })
+  openModelDialog(
+    GoalsDialog,
+    model,
+    { title: () => model.draft.value?.target ? model.draft.value.name : 'Новая цель' },
+  )
 }
 </script>
 

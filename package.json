@@ -12,11 +12,14 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck && tsc -p tests/tsconfig.json",
+    "ci": "bun run lint && bun run typecheck && bun run knip && bun run test:all",
     "-----------------------------------------------": "",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "lint:staged": "nano-staged",
+    "knip": "nuxt prepare && knip",
     "------------------------------------------------": "",
-    "postinstall": "nuxt prepare",
+    "postinstall": "nuxt prepare && simple-git-hooks",
     "----------------------------------------------": "",
     "test": "vitest run --project unit",
     "test:browser": "vitest run --project browser",
@@ -40,11 +43,20 @@
     "eslint-plugin-sonarjs": "^4.2.3",
     "fake-indexeddb": "^6.2.4",
     "jiti": "^2.7.0",
+    "knip": "^6",
     "magicast": "0.5.5",
+    "nano-staged": "^1",
     "playwright": "1.65.0",
     "sass-embedded": "1.108.2",
+    "simple-git-hooks": "^2",
     "typescript": "6.0.3",
     "vitest": "^5.1.2",
     "vue-tsc": "3.3.14"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "bun run lint:staged"
+  },
+  "nano-staged": {
+    "*.{js,ts,mjs,mts,cjs,cts,vue,json,jsonc,scss,css,md,yml,yaml}": "eslint --fix --no-warn-ignored"
   }
 }

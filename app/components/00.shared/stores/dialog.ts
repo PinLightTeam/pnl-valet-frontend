@@ -36,18 +36,26 @@ export function createDialogStore() {
   const hasDialogs = computed(() => dialogs.value.length > 0)
   let sequence = 0
 
-  function open<C extends Component>(component: C, props: ComponentProps<C>, options: DialogOptions = {}) {
+  function open<C extends Component>(
+    component: C,
+    props: ComponentProps<C>,
+    options: DialogOptions = {},
+  ) {
     const id = ++sequence
     dialogs.value = [...dialogs.value, { id, component, props, options: { ...defaults, ...options } } as DialogEntry]
+
     return id
   }
 
   function close(id = dialogs.value.at(-1)?.id) {
     const index = dialogs.value.findIndex(dialog => dialog.id === id)
+
     if (index < 0)
       return
+
     const removed = dialogs.value.slice(index)
     dialogs.value = dialogs.value.slice(0, index)
+
     for (const dialog of removed.reverse())
       dialog.options.onClose?.()
   }
@@ -57,7 +65,13 @@ export function createDialogStore() {
       close(dialogs.value[0]?.id)
   }
 
-  return { dialogs, hasDialogs, open, close, destroy }
+  return {
+    dialogs,
+    hasDialogs,
+    open,
+    close,
+    destroy,
+  }
 }
 
 // The application is client-side only; component references are never serialized.

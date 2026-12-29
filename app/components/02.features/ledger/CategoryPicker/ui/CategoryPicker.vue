@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import type { PickerProps } from '../model'
-import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue'
 import { usePicker } from '../model'
 
 const props = defineProps<PickerProps>()
 const model = defineModel<string>({ required: true })
-const { group, query, parent, rows, archived, icon, path, byId } = usePicker(props)
+const {
+  group,
+  query,
+  parent,
+  rows,
+  archived,
+  icon,
+  path,
+  byId,
+} = usePicker(props)
 const current = computed(() => byId.value.get(model.value))
 const id = useId()
 const trigger = ref<HTMLButtonElement>()
@@ -16,8 +24,10 @@ const open = ref(false)
 
 function position() {
   const panel = menu.value
+
   if (!panel || !trigger.value)
     return
+
   const rect = trigger.value.getBoundingClientRect()
   const viewport = window.visualViewport
   const start = viewport?.offsetTop ?? 0
@@ -32,7 +42,11 @@ function position() {
 }
 function cleanup() {
   window.removeEventListener('resize', position)
-  window.removeEventListener('scroll', position, true)
+  window.removeEventListener(
+    'scroll',
+    position,
+    true,
+  )
   window.visualViewport?.removeEventListener('resize', position)
 }
 async function browse(id = '') {
@@ -40,16 +54,22 @@ async function browse(id = '') {
   query.value = ''
   await nextTick()
   search.value?.focus({ preventScroll: true })
+
   if (list.value)
     list.value.scrollTop = 0
 }
 function toggle() {
   open.value = !!menu.value?.matches(':popover-open')
   cleanup()
+
   if (open.value) {
     position()
     window.addEventListener('resize', position)
-    window.addEventListener('scroll', position, true)
+    window.addEventListener(
+      'scroll',
+      position,
+      true,
+    )
     window.visualViewport?.addEventListener('resize', position)
     browse()
   }
@@ -66,6 +86,7 @@ function choose(value: string) {
 function move(step: number) {
   const buttons = Array.from(list.value?.querySelectorAll('button') ?? [])
   const i = buttons.findIndex(b => b === document.activeElement)
+
   if (i === -1 && step < 0)
     buttons.at(-1)?.focus()
   else (buttons[i + step] ?? search.value)?.focus()

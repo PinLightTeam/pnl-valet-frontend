@@ -6,7 +6,14 @@ import { walletApi } from '../app/components/00.shared/services/wallet'
 const id = '00000000-0000-4000-8000-000000000001'
 const otherId = '00000000-0000-4000-8000-000000000002'
 function account(accountId = id) {
-  return { id: accountId, name: 'Основной', type: 'debit', currency: 'RUB', balance: 100, is_primary: true }
+  return {
+    id: accountId,
+    name: 'Основной',
+    type: 'debit',
+    currency: 'RUB',
+    balance: 100,
+    is_primary: true,
+  }
 }
 function ok(accountId = id) {
   return [account(accountId)]
@@ -18,6 +25,7 @@ it('verifies a cookie-backed session without sending ledger or credentials in bo
   expect(result.primaryId).toBe(id)
   expect(result.accounts).toEqual([account()])
   expect(request).toHaveBeenCalledTimes(2)
+
   for (const [url, options] of request.mock.calls) {
     expect(url).toBe('/accounts')
     expect(options.baseURL).toBe('/api')

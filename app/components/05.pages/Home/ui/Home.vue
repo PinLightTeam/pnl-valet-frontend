@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
 import { balance, kinds, spent, today } from '~/components/00.shared/lib'
 import { active, book, sorted } from '~/components/00.shared/stores'
 import { openAccountEditor } from '~/components/02.features/ledger/AccountEditor'
@@ -9,14 +8,16 @@ import PageTitle from '~/components/03.layouts/Shell/ui/PageTitle.vue'
 import History from '~/components/04.widgets/History'
 
 const month = computed(() =>
-  sorted.value.filter(o => o.date.startsWith(today().slice(0, 7))),
-)
+  sorted.value.filter(o => o.date.startsWith(today().slice(0, 7))))
 function total(...kinds: string[]) {
   const accounts = active.value.filter(a => kinds.includes(a.kind))
+
   if (accounts.some(a => a.opening === null))
     return null
+
   return accounts.reduce((n, a) => {
     const value = balance(book.value, a)!
+
     return n + (a.kind === 'credit' ? Math.max(0, -value) : value)
   }, 0)
 }
@@ -34,6 +35,7 @@ onUnmounted(() => viewport.removeEventListener('change', updateLayout))
 const selected = ref('')
 const key = 'pnl-valet.hide-balance'
 const hidden = ref(false)
+
 try {
   hidden.value = localStorage.getItem(key) === 'true'
 }
@@ -41,6 +43,7 @@ catch { /* Storage can be disabled. */ }
 
 function toggle() {
   hidden.value = !hidden.value
+
   try {
     localStorage.setItem(key, String(hidden.value))
   }

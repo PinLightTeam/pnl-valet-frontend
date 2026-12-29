@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-
 interface NavItem {
   id: string
   label: string
@@ -26,20 +24,26 @@ let pointer: { id: number, startX: number, startPosition: number } | null = null
 
 function positionAt(x: number) {
   const element = bar.value
+
   if (!element || !props.items.length)
     return 0
+
   const rect = element.getBoundingClientRect()
   const padding = 5
   const cell = (element.clientWidth - padding * 2) / props.items.length
+
   return Math.max(0, Math.min(props.items.length - 1, (x - rect.left - element.clientLeft - padding) / cell - 0.5))
 }
 
 function onPointerDown(event: PointerEvent) {
   const el = bar.value
+
   if (!el || pointer || event.button !== 0 || !event.isPrimary || !window.matchMedia('(max-width: 560px)').matches)
     return
+
   if (!props.items.length)
     return
+
   pointer = { id: event.pointerId, startX: event.clientX, startPosition: positionAt(event.clientX) }
   el.setPointerCapture(event.pointerId)
 }
@@ -47,8 +51,10 @@ function onPointerDown(event: PointerEvent) {
 function onPointerMove(event: PointerEvent) {
   if (pointer?.id !== event.pointerId)
     return
+
   if (dragPosition.value === null && Math.abs(event.clientX - pointer.startX) < 6)
     return
+
   dragPosition.value = positionAt(event.clientX)
 }
 
@@ -60,9 +66,11 @@ function resetPointer() {
 function onPointerUp(event: PointerEvent) {
   if (pointer?.id !== event.pointerId)
     return
+
   const index = Math.round(dragPosition.value === null ? pointer.startPosition : positionAt(event.clientX))
   const item = props.items[index]
   resetPointer()
+
   if (item)
     model.value = item.id
 }

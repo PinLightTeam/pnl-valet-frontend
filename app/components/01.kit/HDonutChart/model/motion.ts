@@ -1,12 +1,8 @@
 import type { DonutItem, DonutShare } from './segments'
-import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { durationMs } from '../../../../motion/timing'
 import { interpolateShares, normalizedShares } from './segments'
 
-export function useDonutMotion(
-  items: () => readonly DonutItem[],
-  level: () => string,
-) {
+export function useDonutMotion(items: () => readonly DonutItem[], level: () => string) {
   const shares = shallowRef<DonutShare[]>(normalizedShares(items()))
   const ghost = shallowRef<DonutShare[]>([])
   const ghostOpacity = ref(0)
@@ -29,14 +25,18 @@ export function useDonutMotion(
     const next = normalizedShares(items())
     const changedLevel = level() !== previousLevel
     previousLevel = level()
+
     if (media?.matches) {
       finish()
+
       return
     }
+
     if (changedLevel) {
       ghost.value = shares.value
       ghostOpacity.value = 1
     }
+
     const initialGhostOpacity = ghostOpacity.value
     const from = reset || changedLevel ? [] : shares.value
     const start = performance.now()
@@ -45,14 +45,23 @@ export function useDonutMotion(
     function tick(now: number) {
       const progress = Math.min(1, (now - start) / duration)
       const eased = 1 - (1 - progress) ** 3
-      shares.value = interpolateShares(from, next, eased)
+      shares.value = interpolateShares(
+        from,
+        next,
+        eased,
+      )
       ghostOpacity.value = initialGhostOpacity * Math.max(0, 1 - progress * 3)
+
       if (progress < 1)
         frame = requestAnimationFrame(tick)
       else
         finish()
     }
-    shares.value = interpolateShares(from, next, 0)
+    shares.value = interpolateShares(
+      from,
+      next,
+      0,
+    )
     frame = requestAnimationFrame(tick)
   }
 
@@ -76,5 +85,6 @@ export function useDonutMotion(
     cancelAnimationFrame(frame)
     media?.removeEventListener('change', onMotionChange)
   })
+
   return { shares, ghost, ghostOpacity, moving }
 }

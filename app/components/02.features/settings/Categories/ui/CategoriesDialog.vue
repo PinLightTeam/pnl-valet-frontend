@@ -3,7 +3,18 @@ import type { useCategories } from '../model'
 import CategoryRemoval from './CategoryRemoval.vue'
 
 const props = defineProps<{ model: ReturnType<typeof useCategories> }>()
-const { removal, confirmRemoval, remove, draft, editing, save, options, error, book, choices } = props.model
+const {
+  removal,
+  confirmRemoval,
+  remove,
+  draft,
+  editing,
+  save,
+  options,
+  error,
+  book,
+  choices,
+} = props.model
 </script>
 
 <template>

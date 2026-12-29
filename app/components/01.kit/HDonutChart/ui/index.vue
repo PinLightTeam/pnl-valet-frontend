@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { DonutItem } from '../model/segments'
-import { computed } from 'vue'
 import { useDonutMotion } from '../model/motion'
 import { normalizedShares, pathsForShares } from '../model/segments'
 
@@ -24,10 +23,7 @@ const {
   ghost,
   ghostOpacity,
   moving,
-} = useDonutMotion(
-  () => props.items,
-  () => props.level,
-)
+} = useDonutMotion(() => props.items, () => props.level)
 
 const segments = computed(() => pathsForShares(shares.value))
 const ghosts = computed(() => pathsForShares(ghost.value))

@@ -9,7 +9,12 @@ const model = useCsv()
 
 function begin() {
   model.begin(props.account)
-  openModelDialog(ImportDialog, model, { title: 'Импорт CSV' }, { onSaved: () => emit('saved') })
+  openModelDialog(
+    ImportDialog,
+    model,
+    { title: 'Импорт CSV' },
+    { onSaved: () => emit('saved') },
+  )
 }
 </script>
 

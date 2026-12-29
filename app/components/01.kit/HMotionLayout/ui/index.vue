@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { observeAnimatedHeight } from '../model/height'
 
 const container = ref<HTMLElement>()

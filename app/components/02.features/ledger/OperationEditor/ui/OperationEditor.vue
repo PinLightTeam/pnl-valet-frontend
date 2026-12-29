@@ -6,20 +6,39 @@ import CategoryPicker from '~/components/02.features/ledger/CategoryPicker'
 import CsvImport from '~/components/02.features/ledger/CsvImport'
 
 const props = defineProps<{ model: ReturnType<typeof useOperationEditor>, onSaved?: () => void }>()
-const { quick, draft, amount, original, accounts, expenses, confirming, commit, remove, open, options, types, today, busy, error } = props.model
+const {
+  quick,
+  draft,
+  amount,
+  original,
+  accounts,
+  expenses,
+  confirming,
+  commit,
+  remove,
+  open,
+  options,
+  types,
+  today,
+  busy,
+  error,
+} = props.model
 const fast = computed(() => !original.value && draft.value?.type === 'expense')
 const photo = ref('')
 const file = ref<HTMLInputElement>()
 function clearPhoto() {
   if (photo.value)
     URL.revokeObjectURL(photo.value)
+
   photo.value = ''
 }
 function preview(event: Event) {
   const input = event.target as HTMLInputElement
   const image = input.files?.[0]
+
   if (!image)
     return
+
   clearPhoto()
   photo.value = URL.createObjectURL(image)
   input.value = ''

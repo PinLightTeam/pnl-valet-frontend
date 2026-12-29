@@ -3,7 +3,21 @@ import type { useAccountEditor } from '../model'
 import { put } from '~/components/00.shared/lib'
 
 const props = defineProps<{ model: ReturnType<typeof useAccountEditor> }>()
-const { draft, opening, limit, editing, confirming, commit, remove, submit, options, kinds, today, busy, error } = props.model
+const {
+  draft,
+  opening,
+  limit,
+  editing,
+  confirming,
+  commit,
+  remove,
+  submit,
+  options,
+  kinds,
+  today,
+  busy,
+  error,
+} = props.model
 </script>
 
 <template>

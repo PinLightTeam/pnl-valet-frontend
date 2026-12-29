@@ -1,5 +1,4 @@
 import type { Category, Operation } from '~/components/00.shared/lib'
-import { computed, ref } from 'vue'
 import { categoryIcons } from '~/components/00.shared/lib/catalog'
 import { book } from '~/components/00.shared/stores'
 
@@ -22,6 +21,7 @@ export function usePicker(props: PickerProps) {
   }
   function path(c: Category) {
     const root = byId.value.get(c.parent)
+
     return (root ? `${root.name} / ` : '') + c.name
   }
   const available = computed(() => book.value.categories.filter(c =>
@@ -29,9 +29,11 @@ export function usePicker(props: PickerProps) {
   const branches = computed(() => new Set(available.value.map(c => c.parent)))
   const rows = computed(() => {
     const search = normalize(query.value)
+
     return available.value.filter((c) => {
       if (group.value && c.parent !== group.value)
         return false
+
       return search ? normalize(group.value ? c.name : path(c)).includes(search) : c.parent === group.value
     }).map(c => ({
       c,
@@ -39,5 +41,15 @@ export function usePicker(props: PickerProps) {
       drill: !search && !group.value && branches.value.has(c.id),
     }))
   })
-  return { group, query, parent, rows, archived, icon, path, byId }
+
+  return {
+    group,
+    query,
+    parent,
+    rows,
+    archived,
+    icon,
+    path,
+    byId,
+  }
 }

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
 import { title, usePeriod } from '~/components/00.shared/composables'
 import { spent } from '~/components/00.shared/lib'
 import { book } from '~/components/00.shared/stores'
@@ -23,16 +22,15 @@ function root(id: string) {
   return book.value.categories.find(c => c.id === id)?.parent || id
 }
 const expenses = computed(() =>
-  rows.value.filter(
-    o => spent(o) && (!parent.value || root(o.category) === parent.value),
-  ),
-)
+  rows.value.filter(o => spent(o) && (!parent.value || root(o.category) === parent.value)))
 const groups = computed(() => {
   const sums = new Map<string, number>()
+
   for (const o of expenses.value) {
     const id = parent.value ? o.category : root(o.category)
     sums.set(id, (sums.get(id) ?? 0) + spent(o))
   }
+
   return Array.from(sums, ([id, value], i) => ({
     id,
     value,
@@ -41,8 +39,7 @@ const groups = computed(() => {
   }))
 })
 const visible = computed(() =>
-  groups.value.filter(g => g.value > 0 && !hidden.value.includes(g.id)),
-)
+  groups.value.filter(g => g.value > 0 && !hidden.value.includes(g.id)))
 function drill(id: string) {
   if (!parent.value)
     parent.value = id

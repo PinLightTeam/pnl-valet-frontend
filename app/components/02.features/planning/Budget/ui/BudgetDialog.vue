@@ -3,7 +3,19 @@ import type { useBudget } from '../model'
 import { cents, put } from '~/components/00.shared/lib'
 
 const props = defineProps<{ model: ReturnType<typeof useBudget> }>()
-const { id, budget, reserve, income, select, confirming, remove, submit, error, book, money } = props.model
+const {
+  id,
+  budget,
+  reserve,
+  income,
+  select,
+  confirming,
+  remove,
+  submit,
+  error,
+  book,
+  money,
+} = props.model
 </script>
 
 <template>

@@ -2,7 +2,14 @@
 import type { useGoals } from '../model'
 
 const props = defineProps<{ model: ReturnType<typeof useGoals> }>()
-const { savings, draft, amount, commit, error, choices } = props.model
+const {
+  savings,
+  draft,
+  amount,
+  commit,
+  error,
+  choices,
+} = props.model
 </script>
 
 <template>

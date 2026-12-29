@@ -9,5 +9,6 @@ export function localIcon(prefix: string, name: string) {
     addCollection(still)
     registered = true
   }
+
   return getIcon(`${prefix}:${name}`) ?? getIcon('app-static:info') ?? { body: '', width: 24, height: 24 }
 }

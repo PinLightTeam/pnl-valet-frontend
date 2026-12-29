@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { NumericFormat } from '../model/decimal'
-import { computed, useId, watch } from 'vue'
 import { formatDecimal } from '../model/decimal'
 import { useNumericEditing } from '../model/numeric'
 import { useTypingAnimation } from '../model/typing'
@@ -21,6 +20,7 @@ watch(display, (value) => {
 
 function onSelection(event: Event) {
   const input = event.target as HTMLInputElement
+
   if (input.selectionStart !== input.selectionEnd)
     stop()
 }
@@ -28,10 +28,18 @@ function onSelection(event: Event) {
 function onBeforeInput(event: InputEvent) {
   stop()
   const format = numericFormat.value
+
   if (!format)
     return
+
   const input = event.target as HTMLInputElement
-  const raw = beforeInput(input, event, format, !!props.allowNegative)
+  const raw = beforeInput(
+    input,
+    event,
+    format,
+    !!props.allowNegative,
+  )
+
   if (raw !== undefined)
     model.value = raw
 }
@@ -40,13 +48,27 @@ function onInput(event: Event) {
   const previous = display.value
   const input = event.target as HTMLInputElement
   const format = numericFormat.value
-  const raw = format ? inputValue(input, previous, format, !!props.allowNegative) : input.value
+  const raw = format
+    ? inputValue(
+        input,
+        previous,
+        format,
+        !!props.allowNegative,
+      )
+    : input.value
+
   if (raw === undefined) {
     stop()
+
     return
   }
+
   model.value = raw
-  animate(input, event as InputEvent, previous)
+  animate(
+    input,
+    event as InputEvent,
+    previous,
+  )
 }
 </script>
 

@@ -1,6 +1,7 @@
 export function positionPopover(menu?: HTMLElement, button?: HTMLElement) {
   if (!menu || !button)
     return
+
   const rect = button.getBoundingClientRect()
   const height = menu.offsetHeight
   const below = rect.bottom + 6

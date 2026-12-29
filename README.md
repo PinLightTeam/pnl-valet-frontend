@@ -24,14 +24,13 @@ WALLET_API_URL=https://wallet.rtm-app.ru/api
 ## Проверки
 
 ```sh
-bun run lint
-bun run typecheck
-bun run test
 bunx playwright install chromium webkit
-bun run test:browser
+bun run ci
 ```
 
-Браузерные тесты собирают приложение и используют тестовый API. Для проверки офлайна: `OFFLINE=1 bun run test:browser`.
+CI запускает ESLint, проверку типов, Knip и все тесты. Браузерные тесты собирают приложение и используют тестовый API. Для проверки офлайна: `OFFLINE=1 bun run test:browser`.
+
+Перед коммитом Git проверяет и форматирует изменённые staged-файлы. Отдельно запустить Knip можно через `bun run knip`.
 
 ## Сборка
 

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { usePeriod } from '~/components/00.shared/composables'
 import { options, types } from '~/components/00.shared/lib'
 import { active, book } from '~/components/00.shared/stores'
@@ -19,16 +18,13 @@ const type = ref('')
 const category = ref('')
 const filterCount = computed(() => [account.value, from.value, until.value, category.value].filter(Boolean).length)
 const filtered = computed(() =>
-  rows.value.filter(
-    o =>
-      o.name.toLowerCase().includes(search.value.trim().toLowerCase())
-      && (!type.value || type.value === o.type)
-      && (!category.value
-        || o.category === category.value
-        || book.value.categories.find(c => c.id === o.category)?.parent
-        === category.value),
-  ),
-)
+  rows.value.filter(o =>
+    o.name.toLowerCase().includes(search.value.trim().toLowerCase())
+    && (!type.value || type.value === o.type)
+    && (!category.value
+      || o.category === category.value
+      || book.value.categories.find(c => c.id === o.category)?.parent
+      === category.value)))
 </script>
 
 <template>
