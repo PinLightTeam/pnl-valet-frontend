@@ -5,7 +5,14 @@ export default antfu(
     vue: true,
     formatters: true,
     typescript: true,
-    ignores: ['dist/**', '.nuxt/**', '.output/**', 'app/components/01.kit/HIcon/model/*.json'],
+    antislop: true,
+
+    ignores: [
+      'dist/**',
+      '.nuxt/**',
+      '.output/**',
+      'app/components/01.kit/HIcon/model/*.json',
+    ],
 
     rules: {
       'max-lines': ['warn', { max: 300, skipBlankLines: true, skipComments: true }],

@@ -58,7 +58,7 @@ async function preview(event: Event) {
       class="backup__error"
       role="alert"
     >
-      {{ fileName }} — {{ previewError }}
+      {{ fileName }}: {{ previewError }}
     </p>
   </h-card>
 </template>

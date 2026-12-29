@@ -163,7 +163,7 @@ const expenses: Group[] = [
   }],
   ['fees', 'list-check', 'Комиссии', {
     bank: 'Обслуживание счёта',
-    atm: 'Снятие наличных — комиссия',
+    atm: 'Комиссия за снятие наличных',
     payment: 'Комиссии за платежи',
     broker: 'Брокерские комиссии',
     exchange: 'Комиссии за обмен валют',
@@ -254,8 +254,6 @@ function sameRoot(current: Category, item: Category) {
   return !item.parent && !current.parent && current.type === item.type && normalize(current.name) === normalize(item.name)
 }
 
-// Only attach children to a known, unchanged root. Never adopt a custom
-// namesake or redirect an existing reference to a different id.
 export function extendCatalog(list: Category[], deletedIds: string[] = []) {
   const deleted = new Set(deletedIds)
   const ids = new Map(list.map(c => [c.id, c]))

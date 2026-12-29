@@ -42,7 +42,7 @@ function toggleTheme() {
         :model-value="path"
         :items="items.slice(0, 5)"
         :secondary="items.slice(5)"
-        logo-label="PnL Valet — на главную"
+        logo-label="PnL Valet: на главную"
         @logo="navigateTo('/')"
         @update:model-value="navigateTo($event)"
       >

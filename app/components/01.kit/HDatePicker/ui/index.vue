@@ -4,6 +4,7 @@ import {
   clamp,
   display,
   iso,
+  keyboardStep,
   lengthOfMonth,
   localDay,
   months,
@@ -13,6 +14,7 @@ import {
   weekday,
   weekdays,
 } from '../model'
+import { positionPopover } from './position'
 
 const props = defineProps<Limits & { label: string, disabled?: boolean }>()
 const model = defineModel<string>({ required: true })
@@ -42,17 +44,7 @@ watchEffect(() => {
 })
 
 function position() {
-  const menu = panel.value
-  const button = trigger.value
-  if (!menu || !button)
-    return
-  const rect = button.getBoundingClientRect()
-  const height = menu.offsetHeight
-  const below = rect.bottom + 6
-  const above = rect.top - height - 6
-  const top = below + height > window.innerHeight - 8 && rect.top > window.innerHeight - rect.bottom ? above : below
-  menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - menu.offsetWidth - 8))}px`
-  menu.style.top = `${Math.max(8, Math.min(top, window.innerHeight - height - 8))}px`
+  positionPopover(panel.value, trigger.value)
 }
 
 function outside(event: Event) {
@@ -155,15 +147,10 @@ function available(month: number) {
 }
 
 function navigate(event: KeyboardEvent) {
-  const offset = weekday(cursor.value)
-  const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -offset, End: 6 - offset }
-  const step = steps[event.key]
-  if (step !== undefined)
-    move(step)
-  else if (event.key === 'PageUp' || event.key === 'PageDown')
-    move(0, (event.shiftKey ? 12 : 1) * (event.key === 'PageUp' ? -1 : 1))
-  else
+  const step = keyboardStep(cursor.value, event.key, event.shiftKey)
+  if (!step)
     return
+  move(...step)
   event.preventDefault()
 }
 

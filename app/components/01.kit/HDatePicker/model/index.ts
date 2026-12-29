@@ -64,3 +64,13 @@ export function shift(value: string, days: number, months: number, limits: Limit
     return clamp('9999-12-31', limits)
   return clamp(localDay(target), limits)
 }
+
+export function keyboardStep(value: string, key: string, shiftKey: boolean): [days: number, months: number] | undefined {
+  const offset = weekday(value)
+  const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -offset, End: 6 - offset }
+  const step = steps[key]
+  if (step !== undefined)
+    return [step, 0]
+  if (key === 'PageUp' || key === 'PageDown')
+    return [0, (shiftKey ? 12 : 1) * (key === 'PageUp' ? -1 : 1)]
+}

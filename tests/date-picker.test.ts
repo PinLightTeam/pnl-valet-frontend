@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { display, lengthOfMonth, localDay, shift, valid, weekday } from '../app/components/01.kit/HDatePicker/model'
+import { display, keyboardStep, lengthOfMonth, localDay, shift, valid, weekday } from '../app/components/01.kit/HDatePicker/model'
 
 describe('hDatePicker', () => {
   it('uses local date components and Russian display order', () => {
@@ -26,6 +26,15 @@ describe('hDatePicker', () => {
     expect(valid('2024-03-03', limits)).toBe(false)
     expect(shift(limits.max, -7, 0, limits)).toBe(limits.min)
     expect(shift(limits.min, 0, 1, limits)).toBe(limits.max)
+  })
+  it('maps calendar navigation keys to day and month movement', () => {
+    const date = '2024-01-03'
+    expect(keyboardStep(date, 'Home', false)).toEqual([-2, 0])
+    expect(keyboardStep(date, 'End', false)).toEqual([4, 0])
+    expect(keyboardStep(date, 'ArrowUp', false)).toEqual([-7, 0])
+    expect(keyboardStep(date, 'PageUp', true)).toEqual([0, -12])
+    expect(keyboardStep(date, 'PageDown', false)).toEqual([0, 1])
+    expect(keyboardStep(date, 'Enter', false)).toBeUndefined()
   })
   it('crosses New Year in both directions', () => {
     expect(shift('2024-12-31', 1, 0, {})).toBe('2025-01-01')

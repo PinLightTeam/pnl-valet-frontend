@@ -13,7 +13,7 @@ const destination = ref('')
     class="stack catalog-removal"
   >
     <strong>{{ removal.source.name }}</strong>
-    <p>Подкатегорий — {{ removal.children.length }}. Операций — {{ removal.operations.length }}.</p>
+    <p>Подкатегорий: {{ removal.children.length }}. Операций: {{ removal.operations.length }}.</p>
     <p v-if="removal.children.length">
       Вместе с группой будут удалены все подкатегории: {{ removal.children.map(c => c.name).join(', ') }}.
     </p>

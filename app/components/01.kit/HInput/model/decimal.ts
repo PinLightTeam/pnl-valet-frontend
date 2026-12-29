@@ -1,4 +1,4 @@
-// Display formatting does not change the raw decimal string used by calculations.
+/** Display formatting does not change the raw decimal string used by calculations. */
 export function normalizeDecimal(value: string) {
   return value.replace(/\s/g, '').replace(',', '.')
 }

@@ -29,7 +29,7 @@ async function checkTransfer(page: Page, dialog: Locator, click: ClickButton, ro
   await row('Питание').click()
   await click('Изменить группу')
   await click('Удалить', dialog)
-  await dialog.getByText(/Операций — 2/).waitFor()
+  await dialog.getByText(/Операций: 2/).waitFor()
   assert(await dialog.getByRole('button', { name: 'Перенести и удалить' }).isDisabled())
   await dialog.getByRole('combobox').click()
   for (const name of ['Питание', 'Зарплата'])
